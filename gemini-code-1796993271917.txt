@@ -1,0 +1,70 @@
+Build a B2B industrial corporate website for **Nozuvera**, a secondary aluminum A380 ingot manufacturing plant with a 45,000 metric tons/year capacity. Do not generate placeholder lorem ipsum text; use the exact technical specifications below and mark future/editable items clearly.
+
+### 0. Platform, Full-Editability & Empty Asset Slot Rules (Non-Google Sites)
+- **Target Architecture:** Build as a standalone, modern, fully editable web application/website (clean semantic HTML5, modular CSS/Tailwind, and vanilla JS or component-based React/Next.js—NOT Google Sites).
+- **Content & Visual Editability:**
+  - Centralize all text copy (both EN and ID), chemical/physical table numbers, KPI metrics, contact fields, and image/file paths into a single, clearly commented configuration/data object (or clean CMS-ready structure) so any team member can edit text, swap images, or update numbers without digging through layout code.
+- **Empty Image & Asset Slot Handling (Strictly No Auto-Generated Stock Photos):**
+  - If an image, logo, diagram, or downloadable PDF is not provided at build time, **do not insert stock photos, generic illustrations, or fake graphics**, and **do not leave broken `<img>` icons**.
+  - Instead, reserve dedicated, cleanly framed empty drop-zone containers with fixed aspect ratios, subtle dashed borders (`#C8C8C8`), and clear slot labels (e.g., `[Asset Slot: Company Logo — nozuvera-logo.png]`, `[Asset Slot: Hero Plant / Ingot Visual]`, `[Asset Slot: A380 Ingot & Bundled Pallet Visual]`, `[Asset Slot: Process Flow Diagram — PFD-A380-001]`, `[Asset Slot: Plant Layout / Location Map]`) wired directly to empty path keys in the central config file so images can be dropped in later with a single path update.
+
+### 1. Visual & Brand Direction
+- Brand Name: Nozuvera (with dedicated empty logo slot in header and footer)
+- Official Tagline: "Circular process for precision casting industry."
+- Primary Language: English (EN), with a working Bahasa Indonesia (ID) language toggle that switches UI labels and core copy.
+- Color Palette (strictly follow weights):
+  - Deep Navy (#073467): Primary brand anchor, headers, key structural accents.
+  - Steel Blue (#144F8B): Secondary industrial accents, interactive states, subheadings.
+  - Aluminum Gray (#C8C8C8): Subtle borders, technical dividers, empty asset slot frames, light metallic cards/badges.
+  - Off-White (#FEFDFC): Clean page background and light surfaces.
+  - Industrial Orange (#FD8A0C): Use sparingly as a small highlight accent only (e.g., small indicators, active tabs, or subtle callout accents)—never as a dominant full-section background.
+- Tone: Clean, authoritative metallurgical & industrial B2B (inspired by the clarity of PT Smelting's process flow and INALUM's structured product/KPI presentation, without heavy BUMN bloat).
+
+### 2. Navigation & Page Sections
+Keep top navigation concise: Overview / About, A380 Product & ASTM B179, Process & Equipment, Feedstock, Sustainability & Compliance, Contact / RFQ + [EN | ID] toggle.
+
+1. Hero Section:
+   - Headline / Tagline: "Circular process for precision casting industry."
+   - Subheadline: "45,000 MT/year secondary A380 aluminum ingot production — Engineered alloy consistency from recycled aluminum."
+   - Primary CTA ("Request Quote / Spec") & Secondary CTA ("ASTM B179 & Process").
+   - Dedicated empty visual container (`[Asset Slot: Hero Plant / Ingot Visual]`) if no hero media is supplied.
+
+2. Key Capacity & Feedstock Strip:
+   - 45,000 MT/Yr A380 Ingot Capacity
+   - 2 Scrap Streams (6061 High Grade & 3004/5182 Low Grade)
+   - Interlocking 500–1,000 kg Palletized Bundles
+   - Editable / Empty KPI slots for future plant metrics.
+
+3. A380 Product, Specifications & ASTM B179 Compliance:
+   - Grade: Secondary A380 Aluminum Alloy Ingot (Al-Si-Cu).
+   - Dedicated empty visual container (`[Asset Slot: A380 Ingot & Pallet Bundle Render/Photo]`) + empty file link slot (`[File Slot: A380 Technical Data Sheet PDF]`).
+   - ASTM B179 Standard Alignment Block: Explicitly show how the A380 ingot aligns with ASTM B179 ingot specification requirements for aluminum alloys in cast form—covering chemical composition limits, ingot form/soundness, and traceability/identification—while distinguishing plant nominal targets from ASTM B179 reference limits.
+   - Side-by-Side / Comparative Composition Table (wt%):
+     * Plant Nominal Target (wt%): Al 86.2%, Si 8.5%, Cu 3.5%, Fe 1.0%, Mn 0.5%, Zn 0.2%, Mg 0.1%.
+     * ASTM B179 A380 Reference Limits (wt%): Al Balance, Si 7.5–9.5%, Cu 3.0–4.0%, Fe <= 1.0%, Zn <= 3.0%, Mn <= 0.5%, Mg <= 0.1%, Ni <= 0.5%.
+   - Ingot & Pallet Specifications:
+     * Single Ingot: Trapezoidal profile, 680 mm length, 80 mm top width, 70 mm bottom width, 38 mm height, ~5 kg per ingot.
+     * Palletized Bundle: Interlocking stacking, 500–1,000 kg total weight, ~100–200 ingots/pallet (at ~5 kg/ingot), ~10–20 layers, ~1,000–1,200 mm x 680 mm typical pallet footprint, ~450–900 mm stack height, steel strapping on wood/steel pallet.
+
+4. Process & Equipment Overview (Based on PFD-A380-001):
+   - Dedicated empty visual container (`[Asset Slot: Process Flow Diagram — PFD-A380-001]`) reserved for your upcoming PFD image.
+   - Structured breakdown of stages & key equipment tags:
+     * Feedstock & Sorting: Hoppers (F-101, F-102), Vibrating Feeders (VF-101, VF-102), Sorting Units (SORT-101, SORT-102), Belt Conveyors (BC-101..BC-104).
+     * Thermal Pre-Treatment: Dryer (DR-101) with Hot Air Generator (HAG-101) & ID Fan (ID-101); Decoating Unit (DC-101); Charge Blending Hopper (BL-101) & Charging Machine (CH-101).
+     * Melting, Alloying & Refining: Tilting Rotary Furnace (RF-101) with Natural Gas (NG-101), Oxygen (O2-101), and Flux Dosing (FX-101); Holding/Refining Furnace (HF-101) with Al-Si, Al-Cu, and P1020 addition hoppers; Rotary Degasser (DG-101) with Argon (AR-101); Ceramic Filter (FF-101).
+     * Casting & Stacking: Ingot Casting Machine (CS-101), Cooling/Transfer Conveyor (IC-101), Ingot Handling/Stacking & Cooling Water (CW-101).
+     * Off-Gas, Water & Slag Handling: Cyclone (CY-301), Heat Recovery (HX-301), Bag Filter (BF-301), Stack (ST-301), Circulating Water System (CWS-301), and Slag/Waste handling (SW-401 / SW-402).
+
+5. Feedstock Streams Section:
+   - High Grade Scrap (Grade 6061): 22,000 tonnes/yr (~66.67 t/day reference), $2.61/kg feedstock price ref, composition: Al 96.2%, Mg 1.0%, Si 0.6%, Cu 0.3%, Fe 0.5%, Mn 0.15%, Zn 0.2%, Cr 0.05%; Moisture Content (M.C) 1%, Yield 95%.
+   - Low Grade Scrap (Grade 3004/5182): 18,500 tonnes/yr (~56.06 t/day reference), $1.60/kg feedstock price ref, composition: Al 93.0%, Mg 2.5%, Si 0.25%, Cu 0.2%, Fe 0.5%, Mn 0.8%, Zn 0.2%; Coating 2.55%, Yield 80%.
+
+6. Quality Control (Reserved / Empty Structure):
+   - Dedicated QC section left intentionally structured as an editable empty container (`[Section Slot: Quality Control & Laboratory Testing — To be added]`) with optional image slot for lab equipment later.
+
+7. Sustainability (Assumptions) & Compliance (Target Framework):
+   - Sustainability (Assumptions — clearly labeled as preliminary/editable): Lower energy intensity compared to primary aluminum production, off-gas thermal recovery & filtration (HX-301, BF-301), closed-loop water circulation (CWS-301), and controlled slag/dross handling (SW-401/SW-402).
+   - Compliance (Target Roadmap): Framed around compliance standards and industrial regulations to be implemented/maintained (e.g., ASTM B179 alloy ingot conformance, ISO 9001, ISO 14001, ISO 45001, environmental emission & hazardous/slag waste compliance), clearly stated as target/planned compliance rather than already-certified claims.
+
+8. Contact & Location (Blank / Editable):
+   - Leave location address, email, and phone fields blank/editable (`[Blank — To be added]`), include an empty visual slot (`[Asset Slot: Plant Layout / Location Map]`), and provide a clean RFQ / inquiry form layout.
