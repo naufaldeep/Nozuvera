@@ -62,12 +62,71 @@ section:first-of-type .inline-flex.items-center.rounded-full {
 section:first-of-type .grid > div:last-child {
   display: none !important;
 }
-    section:first-of-type {
+   section:first-of-type {
   position: relative;
-  background-image: linear-gradient(90deg, rgba(254, 253, 252, 0.92) 0%, rgba(254, 253, 252, 0.72) 55%, rgba(254, 253, 252, 0.35) 100%), url("./nozuvera-plant-drone.jpeg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-image: linear-gradient(
+      90deg,
+      rgba(7, 26, 52, 0.78) 0%,
+      rgba(7, 26, 52, 0.52) 48%,
+      rgba(7, 26, 52, 0.18) 100%
+    ),
+    url("./nozuvera-plant-drone.jpeg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  padding-bottom: 5.5rem !important;
+}
+
+section:first-of-type h1 {
+  color: #FEFDFC !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+section:first-of-type p {
+  color: rgba(254, 253, 252, 0.9) !important;
+}
+
+section:first-of-type a[href*="product"],
+section:first-of-type a[href*="astm"],
+section:first-of-type button:not(:first-child) {
+  background-color: rgba(254, 253, 252, 0.14) !important;
+  color: #FEFDFC !important;
+  border-color: rgba(254, 253, 252, 0.65) !important;
+  backdrop-filter: blur(4px);
+}
+
+section:first-of-type + section,
+section:nth-of-type(2) {
+  position: relative;
+  margin-top: -3.5rem !important;
+  padding-top: 3.5rem !important;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 52, 103, 0) 0%,
+    rgba(7, 52, 103, 0.88) 34%,
+    #073467 62%
+  ) !important;
+  border-top: none !important;
+}
+
+section:first-of-type + section .text-3xl,
+section:first-of-type + section .text-4xl,
+section:nth-of-type(2) .text-3xl,
+section:nth-of-type(2) .text-4xl {
+  font-size: 1.45rem !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em;
+}
+
+section:first-of-type + section .text-sm,
+section:nth-of-type(2) .text-sm {
+  font-size: 0.8125rem !important;
+}
+
+section:first-of-type + section .text-xs,
+section:nth-of-type(2) .text-xs {
+  font-size: 0.72rem !important;
+  opacity: 0.82;
 }
   </style>
 </head>
