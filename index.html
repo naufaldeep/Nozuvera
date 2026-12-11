@@ -134,6 +134,45 @@ section:nth-of-type(2) .text-xs {
   font-size: 0.72rem !important;
   opacity: 0.82;
 }
+    /* KPI strip styled cleanly when moved inside the Overview section */
+#overview .kpi-moved-strip,
+section:first-of-type + section.kpi-moved-strip {
+  margin-top: 1.75rem !important;
+  margin-bottom: 0.5rem !important;
+  padding: 1.15rem 1.35rem !important;
+  border-radius: 10px !important;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 52, 103, 0.94) 0%,
+    rgba(20, 79, 139, 0.92) 100%
+  ) !important;
+  border-top: none !important;
+}
+
+.kpi-moved-strip .text-3xl,
+.kpi-moved-strip .text-4xl {
+  font-size: 1.3rem !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em;
+}
+
+.kpi-moved-strip .text-sm,
+.kpi-moved-strip .text-xs {
+  font-size: 0.72rem !important;
+  opacity: 0.85;
+}
+
+/* Give each major section enough vertical buffer so the next section doesn't peek awkwardly */
+main > section,
+body > section {
+  scroll-margin-top: 5rem;
+}
+
+#overview,
+section:nth-of-type(3) {
+  padding-bottom: 5.5rem !important;
+  min-height: calc(100vh - 4.5rem);
+}
   </style>
 </head>
 <body class="antialiased selection:bg-[#144F8B] selection:text-white">
@@ -1281,5 +1320,28 @@ section:nth-of-type(2) .text-xs {
     document.getElementById('year-span').textContent = new Date().getFullYear();
     renderDynamicSections();
   </script>
+  <script>
+  (function moveKpiIntoOverview() {
+    const run = () => {
+      const kpiSection = document.querySelector('section:nth-of-type(2)');
+      const overviewSection =
+        document.getElementById('overview') ||
+        Array.from(document.querySelectorAll('section')).find((sec) =>
+          /OVERVIEW\s*&\s*VALUE\s*PROPOSITION/i.test(sec.textContent)
+        );
+
+      if (kpiSection && overviewSection && !overviewSection.contains(kpiSection)) {
+        kpiSection.classList.add('kpi-moved-strip');
+        overviewSection.appendChild(kpiSection);
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(run, 50));
+    } else {
+      setTimeout(run, 50);
+    }
+  })();
+</script>
 </body>
 </html>
