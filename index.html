@@ -96,23 +96,33 @@
       border-color: rgba(254, 253, 252, 0.65) !important;
       backdrop-filter: blur(4px);
     }
-    /* Overview section distance to top/bottom separating lines */
+    /* Universal section padding variables (edit once to update all sections) */
+:root {
+  --section-pt: 3rem;   /* distance from top separating line */
+  --section-pb: 5.5rem; /* distance to bottom separating line */
+}
+
+/* Apply universal padding to all sections after Hero */
+section:not(:first-of-type) {
+  padding-top: var(--section-pt) !important;
+  padding-bottom: var(--section-pb) !important;
+}
+
+/* 1. Push the bottom separating line of Overview below the viewport fold */
 #about {
-  min-height: auto !important;
-  padding-top: 3rem !important;    /* ~48px below header/hero line */
-  padding-bottom: 2.5rem !important; /* ~40px above bottom line */
+  min-height: calc(100vh - 5rem) !important;
+  padding-bottom: 6.5rem !important;
 }
 
-/* Integrated KPI card spacing & internal padding */
+/* Integrated KPI card spacing & internal padding inside Overview */
 #about > div > div:last-child {
-  margin-top: 1.75rem !important;  /* gap below 01/02/03 cards */
-  padding: 1.15rem 1.75rem !important; /* top/bottom vs left/right padding */
+  margin-top: 1.75rem !important;
+  padding: 1.15rem 1.75rem !important;
 }
 
-/* Products section distance below separating line */
-#product {
-  padding-top: 3rem !important;    /* ~48px below separating line */
-  padding-bottom: 4.5rem !important;
+/* 2. Push Chemical Composition table below the fold in Products overview */
+#product > div > div:nth-child(3) {
+  margin-top: 7.5rem !important;
 }
   </style>
 </head>
