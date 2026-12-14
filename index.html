@@ -62,21 +62,19 @@ section:first-of-type .inline-flex.items-center.rounded-full {
 section:first-of-type .grid > div:last-child {
   display: none !important;
 }
- /* Hero photo overlay + compact vertical spacing so KPI bar fits above the fold */
-section:first-of-type {
+   section:first-of-type {
   position: relative;
   background-image: linear-gradient(
       90deg,
       rgba(7, 26, 52, 0.78) 0%,
-      rgba(7, 26, 52, 0.52) 58%,
+      rgba(7, 26, 52, 0.52) 48%,
       rgba(7, 26, 52, 0.18) 100%
     ),
     url("./nozuvera-plant-drone.jpeg") !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
-  padding-top: 2rem !important;
-  padding-bottom: 3rem !important;
+  padding-bottom: 5.5rem !important;
 }
 
 section:first-of-type h1 {
@@ -97,81 +95,38 @@ section:first-of-type button:not(:first-child) {
   backdrop-filter: blur(4px);
 }
 
-/* Translucent navy KPI bar with no white gap or clipped bottom */
 section:first-of-type + section,
 section:nth-of-type(2) {
   position: relative;
-  z-index: 2;
-  margin-top: -1.5rem !important;
-  padding-top: 1rem !important;
-  padding-bottom: 1rem !important;
+  margin-top: -3.5rem !important;
+  padding-top: 3.5rem !important;
   background: linear-gradient(
     180deg,
-    rgba(7, 52, 103, 0.72) 0%,
-    rgba(7, 52, 103, 0.88) 100%
+    rgba(7, 52, 103, 0) 0%,
+    rgba(7, 52, 103, 0.88) 34%,
+    #073467 62%
   ) !important;
-  backdrop-filter: blur(6px);
-  border-top: 1px solid rgba(254, 253, 252, 0.16) !important;
+  border-top: none !important;
 }
 
-/* Your adjusted KPI font sizes */
 section:first-of-type + section .text-3xl,
 section:first-of-type + section .text-4xl,
 section:nth-of-type(2) .text-3xl,
 section:nth-of-type(2) .text-4xl {
-  font-size: 1.0rem !important;
+  font-size: 1.45rem !important;
   line-height: 1.25 !important;
   letter-spacing: -0.01em;
 }
 
 section:first-of-type + section .text-sm,
 section:nth-of-type(2) .text-sm {
-  font-size: 0.72rem !important;
+  font-size: 0.8125rem !important;
 }
 
 section:first-of-type + section .text-xs,
 section:nth-of-type(2) .text-xs {
   font-size: 0.72rem !important;
   opacity: 0.82;
-}
-    /* KPI strip styled cleanly when moved inside the Overview section */
-#overview .kpi-moved-strip,
-section:first-of-type + section.kpi-moved-strip {
-  margin-top: 1.75rem !important;
-  margin-bottom: 0.5rem !important;
-  padding: 1.15rem 1.35rem !important;
-  border-radius: 10px !important;
-  background: linear-gradient(
-    90deg,
-    rgba(7, 52, 103, 0.94) 0%,
-    rgba(20, 79, 139, 0.92) 100%
-  ) !important;
-  border-top: none !important;
-}
-
-.kpi-moved-strip .text-3xl,
-.kpi-moved-strip .text-4xl {
-  font-size: 1.3rem !important;
-  line-height: 1.25 !important;
-  letter-spacing: -0.01em;
-}
-
-.kpi-moved-strip .text-sm,
-.kpi-moved-strip .text-xs {
-  font-size: 0.72rem !important;
-  opacity: 0.85;
-}
-
-/* Give each major section enough vertical buffer so the next section doesn't peek awkwardly */
-main > section,
-body > section {
-  scroll-margin-top: 5rem;
-}
-
-#overview,
-section:nth-of-type(3) {
-  padding-bottom: 5.5rem !important;
-  min-height: calc(100vh - 4.5rem);
 }
   </style>
 </head>
@@ -1320,28 +1275,5 @@ section:nth-of-type(3) {
     document.getElementById('year-span').textContent = new Date().getFullYear();
     renderDynamicSections();
   </script>
-  <script>
-  (function moveKpiIntoOverview() {
-    const run = () => {
-      const kpiSection = document.querySelector('section:nth-of-type(2)');
-      const overviewSection =
-        document.getElementById('overview') ||
-        Array.from(document.querySelectorAll('section')).find((sec) =>
-          /OVERVIEW\s*&\s*VALUE\s*PROPOSITION/i.test(sec.textContent)
-        );
-
-      if (kpiSection && overviewSection && !overviewSection.contains(kpiSection)) {
-        kpiSection.classList.add('kpi-moved-strip');
-        overviewSection.appendChild(kpiSection);
-      }
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => setTimeout(run, 50));
-    } else {
-      setTimeout(run, 50);
-    }
-  })();
-</script>
 </body>
 </html>
