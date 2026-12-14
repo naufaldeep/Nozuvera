@@ -124,6 +124,20 @@ section:not(:first-of-type) {
 #product > div > div:nth-child(3) {
   margin-top: 7.5rem !important;
 }
+    #pfd-diagram-slot {
+  aspect-ratio: 3496 / 1375 !important;
+  max-height: none !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #C8C8C8 !important;
+  padding: 0.75rem !important;
+}
+
+#pfd-diagram-slot img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border: none !important;
+}
   </style>
 </head>
 <body class="antialiased selection:bg-[#144F8B] selection:text-white">
@@ -788,10 +802,10 @@ section:not(:first-of-type) {
         <p data-i18n="process.subtitle" class="text-slate-700 leading-relaxed"></p>
       </div>
 
-      <!-- Empty PFD Diagram Container -->
-      <div id="pfd-diagram-slot" data-slot="pfdDiagramPath" class="asset-slot aspect-[16/9] max-h-[460px] w-full rounded-lg p-8">
-        <!-- Populated dynamically from site-config -->
-      </div>
+      <!-- PFD Diagram Container (3496 x 1375 px exact ratio) -->
+<div id="pfd-diagram-slot" data-slot="pfdDiagramPath" class="asset-slot aspect-[3496/1375] w-full rounded-lg p-4 bg-white">
+  <!-- Populated dynamically from site-config -->
+</div>
 
       <!-- Interactive Stage Selector + Stage Details -->
       <div class="bg-white rounded-lg border border-[#C8C8C8] overflow-hidden">
