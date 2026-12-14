@@ -40,94 +40,62 @@
       color: var(--navy);
       font-weight: 600;
     }
+
+    /* Header logo alignment */
     #header-logo-container {
-  width: auto !important;
-  min-width: 0 !important;
-  padding-left: 0 !important;
-  margin-left: 18px !important;
-}
+      width: auto !important;
+      min-width: 0 !important;
+      padding-left: 0 !important;
+      margin-left: 18px !important;
+    }
+    #header-logo-container img {
+      width: auto !important;
+      height: 44px !important;
+      max-width: none !important;
+    }
 
-#header-logo-container img {
-  width: auto !important;
-  height: 44px !important;
-  max-width: none !important;
-}
+    /* Hide hero badge & right-side empty visual slot */
     .hero-badge,
-[data-hero-badge],
-section:first-of-type .inline-flex.items-center.rounded-full {
-  display: none !important;
-}
+    [data-hero-badge],
+    section:first-of-type .inline-flex.items-center.rounded-full,
     [data-asset-slot="heroVisual"],
-[data-slot="heroVisual"],
-section:first-of-type .grid > div:last-child {
-  display: none !important;
-}
-   section:first-of-type {
-  position: relative;
-  background-image: linear-gradient(
-      90deg,
-      rgba(7, 26, 52, 0.78) 0%,
-      rgba(7, 26, 52, 0.52) 48%,
-      rgba(7, 26, 52, 0.18) 100%
-    ),
-    url("./nozuvera-plant-drone.jpeg") !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-  padding-bottom: 5.5rem !important;
-}
+    [data-slot="heroVisual"],
+    section:first-of-type .grid > div:last-child {
+      display: none !important;
+    }
 
-section:first-of-type h1 {
-  color: #FEFDFC !important;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
-}
-
-section:first-of-type p {
-  color: rgba(254, 253, 252, 0.9) !important;
-}
-
-section:first-of-type a[href*="product"],
-section:first-of-type a[href*="astm"],
-section:first-of-type button:not(:first-child) {
-  background-color: rgba(254, 253, 252, 0.14) !important;
-  color: #FEFDFC !important;
-  border-color: rgba(254, 253, 252, 0.65) !important;
-  backdrop-filter: blur(4px);
-}
-
-section:first-of-type + section,
-section:nth-of-type(2) {
-  position: relative;
-  margin-top: -3.5rem !important;
-  padding-top: 3.5rem !important;
-  background: linear-gradient(
-    180deg,
-    rgba(7, 52, 103, 0) 0%,
-    rgba(7, 52, 103, 0.88) 34%,
-    #073467 62%
-  ) !important;
-  border-top: none !important;
-}
-
-section:first-of-type + section .text-3xl,
-section:first-of-type + section .text-4xl,
-section:nth-of-type(2) .text-3xl,
-section:nth-of-type(2) .text-4xl {
-  font-size: 1.45rem !important;
-  line-height: 1.25 !important;
-  letter-spacing: -0.01em;
-}
-
-section:first-of-type + section .text-sm,
-section:nth-of-type(2) .text-sm {
-  font-size: 0.8125rem !important;
-}
-
-section:first-of-type + section .text-xs,
-section:nth-of-type(2) .text-xs {
-  font-size: 0.72rem !important;
-  opacity: 0.82;
-}
+    /* Hero plant background with darker 58% gradient overlay */
+    section:first-of-type {
+      position: relative;
+      background-image: linear-gradient(
+          90deg,
+          rgba(7, 26, 52, 0.78) 0%,
+          rgba(7, 26, 52, 0.52) 58%,
+          rgba(7, 26, 52, 0.18) 100%
+        ),
+        url("./nozuvera-plant-drone.jpeg") !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      min-height: calc(100vh - 5rem);
+      display: flex;
+      align-items: center;
+    }
+    section:first-of-type h1 {
+      color: #FEFDFC !important;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+    section:first-of-type p {
+      color: rgba(254, 253, 252, 0.9) !important;
+    }
+    section:first-of-type a[href*="product"],
+    section:first-of-type a[href*="astm"],
+    section:first-of-type button:not(:first-child) {
+      background-color: rgba(254, 253, 252, 0.14) !important;
+      color: #FEFDFC !important;
+      border-color: rgba(254, 253, 252, 0.65) !important;
+      backdrop-filter: blur(4px);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-[#144F8B] selection:text-white">
@@ -645,7 +613,7 @@ section:nth-of-type(2) .text-xs {
        1. HERO SECTION
   ====================================================================== -->
   <section id="top" class="relative border-b border-[#C8C8C8]/70 bg-gradient-to-b from-[#073467]/[0.03] to-[#FEFDFC]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
       <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         
         <!-- Left Column: Headline, Tagline & CTAs -->
@@ -673,7 +641,7 @@ section:nth-of-type(2) .text-xs {
           </div>
         </div>
 
-        <!-- Right Column: Empty Hero Visual Drop-Zone -->
+        <!-- Right Column: Empty Hero Visual Drop-Zone (hidden via CSS) -->
         <div class="lg:col-span-6">
           <div id="hero-visual-slot" data-slot="heroVisualPath" class="asset-slot aspect-[16/10] w-full rounded-lg p-6">
             <!-- Populated dynamically from site-config -->
@@ -685,21 +653,10 @@ section:nth-of-type(2) .text-xs {
   </section>
 
   <!-- =====================================================================
-       2. CAPACITY & FEEDSTOCK KPI STRIP
+       2. OVERVIEW, VALUE PROPOSITION & INTEGRATED KPI STRIP
   ====================================================================== -->
-  <section class="bg-[#073467] text-white border-b border-[#144F8B]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Rendered dynamically from site-config -->
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================================
-       3. OVERVIEW & VALUE PROPOSITION
-  ====================================================================== -->
-  <section id="about" class="py-16 lg:py-20 border-b border-[#C8C8C8]/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section id="about" class="py-20 lg:py-24 border-b border-[#C8C8C8]/70 scroll-mt-20 min-h-[calc(100vh-5rem)] flex flex-col justify-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div class="max-w-3xl space-y-3 mb-12">
         <p data-i18n="about.eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]">OVERVIEW & VALUE PROPOSITION</p>
         <h2 data-i18n="about.title" class="text-2xl sm:text-3xl font-bold text-[#073467]">Consistent Secondary Alloying Built for Industrial Die-Casters</h2>
@@ -711,13 +668,20 @@ section:nth-of-type(2) .text-xs {
       <div id="about-pillars" class="grid md:grid-cols-3 gap-6">
         <!-- Rendered dynamically -->
       </div>
+
+      <!-- Integrated Capacity & Feedstock KPI Strip -->
+      <div class="mt-10 rounded-xl bg-gradient-to-r from-[#073467] to-[#144F8B] text-white p-6 sm:p-8 shadow-md">
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <!-- Rendered dynamically from site-config -->
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- =====================================================================
-       4. A380 PRODUCT, ASTM B179 ALIGNMENT & INGOT SPECS
+       3. A380 PRODUCT, ASTM B179 ALIGNMENT & INGOT SPECS
   ====================================================================== -->
-  <section id="product" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70">
+  <section id="product" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70 scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
       
       <!-- Section Header + Download Slot -->
@@ -789,9 +753,9 @@ section:nth-of-type(2) .text-xs {
   </section>
 
   <!-- =====================================================================
-       5. PROCESS & EQUIPMENT OVERVIEW (PFD-A380-001)
+       4. PROCESS & EQUIPMENT OVERVIEW (PFD-A380-001)
   ====================================================================== -->
-  <section id="process" class="py-16 lg:py-24 border-b border-[#C8C8C8]/70">
+  <section id="process" class="py-16 lg:py-24 border-b border-[#C8C8C8]/70 scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       
       <div class="max-w-3xl space-y-3">
@@ -819,9 +783,9 @@ section:nth-of-type(2) .text-xs {
   </section>
 
   <!-- =====================================================================
-       6. FEEDSTOCK STREAMS (6061 HIGH GRADE & 3004/5182 LOW GRADE)
+       5. FEEDSTOCK STREAMS (6061 HIGH GRADE & 3004/5182 LOW GRADE)
   ====================================================================== -->
-  <section id="feedstock" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70">
+  <section id="feedstock" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70 scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       
       <div class="max-w-3xl space-y-3">
@@ -838,9 +802,9 @@ section:nth-of-type(2) .text-xs {
   </section>
 
   <!-- =====================================================================
-       7. QUALITY CONTROL (RESERVED / EDITABLE PLACEHOLDER SECTION)
+       6. QUALITY CONTROL (RESERVED / EDITABLE PLACEHOLDER SECTION)
   ====================================================================== -->
-  <section id="qc" class="py-14 border-b border-[#C8C8C8]/70">
+  <section id="qc" class="py-14 border-b border-[#C8C8C8]/70 scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="mb-6 space-y-2">
         <p data-i18n="qc.eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]">QUALITY ASSURANCE & METALLURGICAL LAB</p>
@@ -863,9 +827,9 @@ section:nth-of-type(2) .text-xs {
   </section>
 
   <!-- =====================================================================
-       8. SUSTAINABILITY (ASSUMPTIONS) & COMPLIANCE (TARGET ROADMAP)
+       7. SUSTAINABILITY (ASSUMPTIONS) & COMPLIANCE (TARGET ROADMAP)
   ====================================================================== -->
-  <section id="sustainability" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70">
+  <section id="sustainability" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70 scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
       
       <div class="max-w-3xl space-y-3">
@@ -898,9 +862,9 @@ section:nth-of-type(2) .text-xs {
   </section>
 
   <!-- =====================================================================
-       9. CONTACT, LOCATION & RFQ FORM (BLANK / EDITABLE)
+       8. CONTACT, LOCATION & RFQ FORM (BLANK / EDITABLE)
   ====================================================================== -->
-  <section id="contact" class="py-16 lg:py-24">
+  <section id="contact" class="py-16 lg:py-24 scroll-mt-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-3xl space-y-3 mb-12">
         <p data-i18n="contact.eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]">COMMERCIAL INQUIRIES & SCRAP SUPPLY</p>
@@ -1083,19 +1047,19 @@ section:nth-of-type(2) .text-xs {
         if (typeof val === 'string') el.textContent = val;
       });
 
-      // KPI Strip
+      // Integrated KPI Strip (proportional sizing)
       document.getElementById('kpi-grid').innerHTML = t.kpis.map((k, idx) => `
-        <div class="border-l-2 ${idx === 0 ? 'border-[#FD8A0C]' : 'border-[#144F8B]'} pl-4">
-          <div class="text-2xl sm:text-3xl font-bold tracking-tight">${k.value}</div>
-          <div class="text-sm font-semibold text-white/95 mt-1">${k.label}</div>
-          <div class="text-xs text-white/70 mt-0.5">${k.note}</div>
+        <div class="border-l-2 ${idx === 0 ? 'border-[#FD8A0C]' : 'border-white/25'} pl-4">
+          <div class="text-[1.3rem] font-extrabold tracking-tight leading-snug text-[#FEFDFC]">${k.value}</div>
+          <div class="text-[0.72rem] font-semibold text-[#FEFDFC] mt-1">${k.label}</div>
+          <div class="text-[0.72rem] text-[#FEFDFC]/80 mt-0.5">${k.note}</div>
         </div>
       `).join('');
 
       // About Pillars
       document.getElementById('about-pillars').innerHTML = t.about.pillars.map((p, i) => `
-        <div class="rounded-lg border border-[#C8C8C8] bg-white p-6 space-y-2">
-          <div class="text-xs font-bold text-[#144F8B]">0${i + 1}</div>
+        <div class="rounded-lg border border-[#C8C8C8] bg-white p-6 space-y-2 shadow-sm">
+          <div class="text-xs font-mono font-bold text-[#144F8B]">0${i + 1}</div>
           <h3 class="text-base font-bold text-[#073467]">${p.title}</h3>
           <p class="text-sm text-slate-600 leading-relaxed">${p.desc}</p>
         </div>
