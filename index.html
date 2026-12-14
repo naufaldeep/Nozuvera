@@ -205,9 +205,9 @@ section:not(:first-of-type) {
             { "title": "Physical Soundness & Geometry", "desc": "Trapezoidal ingot profile (680 × 80/70 × 38 mm, ~5 kg) cast under controlled cooling to minimize shrinkage cavities and surface entrapment." },
             { "title": "Lot Identification & Traceability", "desc": "Each strapped pallet bundle (500–1,000 kg) is structured for heat-lot marking and batch certification prior to dispatch." }
           ],
-          "compTitle": "Chemical Composition: Plant Nominal Target vs. ASTM B179 Limits (wt%)",
-          "compHeaders": ["Element", "Plant Nominal Target (wt%)", "ASTM B179 A380 Reference (wt%)", "Metallurgical Role"],
-          "ingotTitle": "Physical Ingot & Interlocking Bundle Dimensions",
+          "compTitle": "Chemical Composition",
+          "compHeaders": ["Element", "A380 Ingot (wt%)", "ASTM B179 Reference (wt%)", "Metallurgical Role"],
+          "ingotTitle": "Physical Specifications",
           "downloadBtn": "Download A380 Spec Sheet (PDF)"
         },
         "process": {
@@ -280,9 +280,8 @@ section:not(:first-of-type) {
               "gradeBadge": "HIGH GRADE STREAM",
               "title": "Wrought Alloy Scrap — Grade 6061",
               "volumeAnnual": "22,000 tonnes / year",
-              "volumeDaily": "~66.67 tonnes / day (330 operating days ref.)",
+              "volumeDaily": "66.67 tonnes / day",
               "priceRef": "$2.61 / kg (Open market reference)",
-              "moistureOrCoating": "Moisture Content (M.C): 1.0%",
               "yield": "Process Yield: 95%",
               "composition": [
                 { "el": "Al", "val": "96.20%" },
@@ -299,9 +298,8 @@ section:not(:first-of-type) {
               "gradeBadge": "LOW GRADE STREAM",
               "title": "Sheet / Packaging Scrap — Grade 3004 / 5182",
               "volumeAnnual": "18,500 tonnes / year",
-              "volumeDaily": "~56.06 tonnes / day (330 operating days ref.)",
+              "volumeDaily": "56.06 tonnes / day",
               "priceRef": "$1.60 / kg (Open market reference)",
-              "moistureOrCoating": "Surface Coating: 2.55% (removed via DC-101)",
               "yield": "Process Yield: 80%",
               "composition": [
                 { "el": "Al", "val": "93.00%" },
@@ -576,23 +574,23 @@ section:not(:first-of-type) {
     "technicalData": {
       "composition": [
         { "element": "Al (Aluminum)", "target": "86.20%", "astm": "Balance", "roleEn": "Primary matrix", "roleId": "Matriks utama" },
-        { "element": "Si (Silicon)", "target": "8.50%", "astm": "7.50 – 9.50%", "roleEn": "Die-filling fluidity & castability", "roleId": "Fluiditas pengisian cetakan & mampu cor" },
-        { "element": "Cu (Copper)", "target": "3.50%", "astm": "3.00 – 4.00%", "roleEn": "Strength, hardness & machinability", "roleId": "Kekuatan, kekerasan & mampu mesin" },
-        { "element": "Fe (Iron)", "target": "1.00%", "astm": "≤ 1.00%", "roleEn": "Die-soldering resistance", "roleId": "Ketahanan die-soldering pada cetakan" },
-        { "element": "Mn (Manganese)", "target": "0.50%", "astm": "≤ 0.50%", "roleEn": "Modifies Fe-intermetallic morphology", "roleId": "Memodifikasi morfologi intermetalik Fe" },
-        { "element": "Zn (Zinc)", "target": "0.20%", "astm": "≤ 3.00%", "roleEn": "Controlled residual", "roleId": "Unsur residual terkontrol" },
-        { "element": "Mg (Magnesium)", "target": "0.10%", "astm": "≤ 0.10%", "roleEn": "Controlled age-hardening residual", "roleId": "Residual terkontrol" },
-        { "element": "Ni (Nickel)", "target": "Trace / ≤ 0.50%", "astm": "≤ 0.50%", "roleEn": "Within ASTM B179 limit", "roleId": "Dalam batas ASTM B179" }
+        { "element": "Si (Silicon)", "target": "8.50%", "astm": "7.50 – 9.50%", "roleEn": "Improves fluidity & castability", "roleId": "Meningkatkan fluiditas & castability" },
+        { "element": "Cu (Copper)", "target": "3.50%", "astm": "3.00 – 4.00%", "roleEn": "Improves strength, hardness & machinability", "roleId": "Meningkatkan kekuatan, kekerasan & machinability" },
+        { "element": "Fe (Iron)", "target": "1.00%", "astm": "≤ 1.00%", "roleEn": "Improves die-soldering resistance", "roleId": "Meningkatkan ketahanan die-soldering" },
+        { "element": "Mn (Manganese)", "target": "0.50%", "astm": "≤ 0.50%", "roleEn": "Modifies Fe-intermetallic morphology", "roleId": "Modifikasi morfologi intermetalik Fe" },
+        { "element": "Zn (Zinc)", "target": "0.20%", "astm": "≤ 3.00%", "roleEn": "Controlled residual", "roleId": "Residual terkontrol" },
+        { "element": "Mg (Magnesium)", "target": "0.10%", "astm": "≤ 0.10%", "roleEn": "Controlled residual", "roleId": "Residual terkontrol" },
+        { "element": "Ni (Nickel)", "target": "Trace / ≤ 0.50%", "astm": "≤ 0.50%", "roleEn": "Controlled residual", "roleId": "Residual terkontrol" }
       ],
       "ingotSpecs": [
         { "paramEn": "Product Form", "paramId": "Bentuk Produk", "val": "Trapezoidal Ingot (Sloped Side Walls)" },
         { "paramEn": "Overall Length", "paramId": "Panjang Total", "val": "680 mm" },
         { "paramEn": "Top / Bottom Width", "paramId": "Lebar Atas / Bawah", "val": "80 mm (top) / 70 mm (bottom)" },
-        { "paramEn": "Height (Thickness)", "paramId": "Tinggi (Tebal)", "val": "38 mm" },
+        { "paramEn": "Thickness", "paramId": "Tinggi", "val": "38 mm" },
         { "paramEn": "Unit Ingot Weight", "paramId": "Berat per Ingot", "val": "~5 kg" },
-        { "paramEn": "Bundle Weight", "paramId": "Berat Total per Palet", "val": "500 – 1,000 kg (~100–200 ingots)" },
-        { "paramEn": "Pallet Footprint", "paramId": "Dimensi Palet Tipikal", "val": "~1,000–1,200 mm × 680 mm (10–20 layers)" },
-        { "paramEn": "Stack Height & Strapping", "paramId": "Tinggi Tumpukan & Pengikat", "val": "~450–900 mm, interlocking + steel straps" }
+        { "paramEn": "Bundle Weight", "paramId": "Berat Total per Palet", "val": "500 – 1,000 kg (100–200 ingots)" },
+        { "paramEn": "Pallet Footprint", "paramId": "Dimensi Palet Tipikal", "val": "1,000–1,200 mm × 680 mm (10–20 layers)" },
+        { "paramEn": "Stack Height & Strapping", "paramId": "Tinggi Tumpukan & Pengikat", "val": "450–900 mm with interlocking + steel straps" }
       ]
     }
   }
@@ -1138,7 +1136,7 @@ section:not(:first-of-type) {
                 <span class="font-bold text-[#073467]">${st.volumeAnnual}</span>
               </div>
               <div class="p-3 rounded bg-white border border-[#C8C8C8]/70">
-                <span class="block text-slate-500 text-[11px] uppercase">Daily Reference</span>
+                <span class="block text-slate-500 text-[11px] uppercase">Daily</span>
                 <span class="font-bold text-[#073467]">${st.volumeDaily}</span>
               </div>
               <div class="p-3 rounded bg-white border border-[#C8C8C8]/70">
