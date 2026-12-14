@@ -96,6 +96,24 @@
       border-color: rgba(254, 253, 252, 0.65) !important;
       backdrop-filter: blur(4px);
     }
+    /* Overview section distance to top/bottom separating lines */
+#about {
+  min-height: auto !important;
+  padding-top: 3rem !important;    /* ~48px below header/hero line */
+  padding-bottom: 2.5rem !important; /* ~40px above bottom line */
+}
+
+/* Integrated KPI card spacing & internal padding */
+#about > div > div:last-child {
+  margin-top: 1.75rem !important;  /* gap below 01/02/03 cards */
+  padding: 1.15rem 1.75rem !important; /* top/bottom vs left/right padding */
+}
+
+/* Products section distance below separating line */
+#product {
+  padding-top: 3rem !important;    /* ~48px below separating line */
+  padding-bottom: 4.5rem !important;
+}
   </style>
 </head>
 <body class="antialiased selection:bg-[#144F8B] selection:text-white">
