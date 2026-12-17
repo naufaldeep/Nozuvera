@@ -374,7 +374,7 @@
       const tdsSlot = document.getElementById('tds-file-slot');
       const pdf = window.NOZ_SITE.assets.tdsPdfPath;
       tdsSlot.innerHTML = pdf
-        ? `<a href="${pdf}" download class="inline-flex items-center gap-2 px-4 py-2.5 rounded text-sm font-semibold bg-[#144F8B] text-white hover:bg-[#073467] transition-colors"><span>↓</span><span>${t.product.downloadBtn}</span></a>`
+        ? `<a href="${pdf}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded text-sm font-semibold bg-[#144F8B] text-white hover:bg-[#073467] transition-colors"><span>↗</span><span>${t.product. ...}</span></a>`
         : `<div class="px-4 py-2.5 rounded border border-dashed border-[#C8C8C8] bg-[#FEFDFC] text-xs text-slate-600"><span class="font-semibold text-[#073467]">[${window.NOZ_SITE.assets.tdsPdfLabel}]</span></div>`;
 
       document.getElementById('feed-eyebrow').textContent = t.feedstock.eyebrow;
