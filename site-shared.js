@@ -16,7 +16,7 @@ window.NOZ_SITE = {
   mbEbSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-XkC10H-TBPgqKIfot51IRxha2m6kpMuInptU12G3_sq5sWAP5A-EMVkxcnWsj9J5FBbAFh2R73dP/pub?gid=20261215&single=true&output=csv",
   assets: {
     ingotRenderPath: "./ingot_pallet-render_4by3.png",
-    tdsPdfPath: "",
+    tdsPdfPath: "https://drive.google.com/file/d/1lKxPI836BCyDTG1pM016L-vjzoRG-vW0/view?usp=sharing",
     tdsPdfLabel: "File Slot: A380 Technical Data Sheet (PDF)",
     pfdDiagramPath: "./pfd_novezura.png",
     qcIncomingPath: "./qc-incoming-scrap.jpg",
