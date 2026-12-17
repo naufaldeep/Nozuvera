@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PFD-A380-001 Blueprint — PT Nozuvera Alloy Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./site-shared.js"></script>
+  <style>
+    :root { --navy:#073467; --steel:#144F8B; --orange:#FD8A0C; --gray:#C8C8C8; --offwhite:#FEFDFC; }
+    body { background-color: var(--offwhite); color: #10243E; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-active { border-bottom: 3px solid var(--orange); color: var(--navy); font-weight: 700; background: #fff; }
+    .pfd-shell { overflow: hidden; border: 1px solid var(--gray); border-radius: 16px; background: #f0f4f8; box-shadow: 0 18px 50px rgba(7,52,103,.12); }
+    .pfd-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; background:#073467; color:#fefdfc; border-bottom:1px solid rgba(255,255,255,.16); }
+    .pfd-brand { display:flex; align-items:center; gap:10px; }
+    .pfd-brand-mark { width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(253,138,12,.16);color:#FD8A0C;font-weight:900;font-size:14px;border:1px solid rgba(253,138,12,.5); }
+    .pfd-stage-chip { padding:6px 10px;border:1px solid rgba(255,255,255,.25);border-radius:7px;font:700 10px ui-monospace,monospace;letter-spacing:.08em;color:#fff; }
+    .pfd-image-wrap { position:relative;width:100%;aspect-ratio:2048 / 805;overflow:hidden;background:#fff;border:1px solid #c8d2dc;border-radius:10px;box-shadow:0 6px 20px rgba(7,52,103,.08); }
+    .pfd-image-wrap > img { position:absolute;inset:0;width:100%;height:100%;object-fit:contain; }
+    .pfd-hotspots { position:absolute;inset:0; }
+    .pfd-hotspot { position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:#FD8A0C;box-shadow:0 0 0 3px rgba(253,138,12,.28),0 2px 7px rgba(7,52,103,.32);cursor:pointer;transition:transform .18s ease,background .18s ease;z-index:2; }
+    .pfd-hotspot:before { content:"";position:absolute;inset:-7px;border:1px solid rgba(253,138,12,.7);border-radius:50%;animation:hotspotPulse 2s ease-out infinite; }
+    .pfd-hotspot:hover,.pfd-hotspot.active { transform:translate(-50%,-50%) scale(1.35);background:#073467; }
+    .pfd-hotspot span { position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:3px 5px;border-radius:3px;background:rgba(7,52,103,.92);color:#fff;font:700 8px ui-monospace,monospace;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .15s ease; }
+    .pfd-hotspot:hover span,.pfd-hotspot.active span { opacity:1; }
+    @keyframes hotspotPulse { 0%{transform:scale(.65);opacity:.9} 100%{transform:scale(1.8);opacity:0} }
+    .telemetry-source { display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;font:800 9px ui-monospace,monospace;letter-spacing:.08em; }
+    .telemetry-source i { width:7px;height:7px;border-radius:50%;display:block; }
+    .telemetry-source.live { background:#e8f6ef;color:#17643f; } .telemetry-source.live i { background:#22a06b; }
+    .telemetry-source.fallback { background:#eef3f8;color:#144F8B; } .telemetry-source.fallback i { background:#9eb1c5; }
+    .eq-card { cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease; }
+    .eq-card:hover { border-color:#144F8B; }
+    .eq-card.active-pin { border:2px solid #FD8A0C !important;box-shadow:0 0 0 3px rgba(253,138,12,.16);background:#fffaf3 !important; }
+    @media (max-width: 760px) { .pfd-hotspot { width:13px;height:13px; } .pfd-hotspot span { font-size:7px; } }
+    @media (prefers-reduced-motion: reduce) { .pfd-hotspot:before { animation:none; } }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#144F8B] selection:text-white">
+  <header id="site-header" class="sticky top-0 z-50 bg-[#FEFDFC]/95 backdrop-blur border-b border-[#C8C8C8]/70"></header>
+
+  <section class="py-12 lg:py-16 border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="max-w-3xl space-y-2">
+          <p id="pfd-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]">PROCESS FLOW DIAGRAM · PFD-A380-001</p>
+          <h1 id="pfd-title" class="text-2xl sm:text-4xl font-bold text-[#073467]">Secondary A380 Smelting &amp; Refining Blueprint</h1>
+          <p id="pfd-sub" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+        </div>
+        <a href="./process.html" id="btn-launch-3d" class="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded font-semibold text-sm bg-[#FD8A0C] text-[#073467] hover:bg-[#e67b06] transition-colors shadow-sm">
+          <span>Open 3D Digital Twin ↗</span>
+        </a>
+      </div>
+
+      <!-- Interactive PFD Blueprint Container -->
+      <div class="pfd-shell">
+        <div class="pfd-toolbar">
+          <div class="pfd-brand">
+            <div class="pfd-brand-mark">N</div>
+            <div>
+              <div class="text-[10px] tracking-[.16em] font-extrabold">PFD-A380-001 · ENGINEERING BLUEPRINT</div>
+              <div class="text-[9px] text-white/60 tracking-wider mt-0.5">45,000 MT/YR · KIIC KARAWANG, ID</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="pfd-stage-chip" class="pfd-stage-chip">STAGE 01</span>
+            <span id="csv-status-badge" class="px-2.5 py-1 rounded bg-white/10 text-[9px] font-mono text-white/90">Connecting CSV…</span>
+          </div>
+        </div>
+
+        <div class="p-3 sm:p-5">
+          <div class="pfd-image-wrap">
+            <img src="./pfd_novezura.png" alt="Nozuvera secondary A380 aluminum plant process flow diagram PFD-A380-001" />
+            <div id="pfd-hotspots" class="pfd-hotspots">
+              <button class="pfd-hotspot" style="--x:3.7%;--y:34.8%" data-stage="0" data-tag="F-101" aria-label="F-101 feed hopper"><span>F-101</span></button>
+              <button class="pfd-hotspot" style="--x:8.3%;--y:34.8%" data-stage="0" data-tag="VF-101" aria-label="VF-101 vibrating feeder"><span>VF-101</span></button>
+              <button class="pfd-hotspot" style="--x:13.5%;--y:34.8%" data-stage="0" data-tag="SORT-101" aria-label="SORT-101 sorting unit"><span>SORT-101</span></button>
+              <button class="pfd-hotspot" style="--x:19.1%;--y:34.8%" data-stage="0" data-tag="BC-101" aria-label="BC-101 conveyor"><span>BC-101</span></button>
+              <button class="pfd-hotspot" style="--x:3.7%;--y:55.5%" data-stage="0" data-tag="F-102" aria-label="F-102 feed hopper"><span>F-102</span></button>
+              <button class="pfd-hotspot" style="--x:8.3%;--y:55.5%" data-stage="0" data-tag="VF-102" aria-label="VF-102 vibrating feeder"><span>VF-102</span></button>
+              <button class="pfd-hotspot" style="--x:13.5%;--y:55.5%" data-stage="0" data-tag="SORT-102" aria-label="SORT-102 sorting unit"><span>SORT-102</span></button>
+              <button class="pfd-hotspot" style="--x:19.1%;--y:55.5%" data-stage="0" data-tag="BC-103" aria-label="BC-103 conveyor"><span>BC-103</span></button>
+              <button class="pfd-hotspot" style="--x:29.7%;--y:34.8%" data-stage="1" data-tag="DR-101" aria-label="DR-101 rotary dryer"><span>DR-101</span></button>
+              <button class="pfd-hotspot" style="--x:30.0%;--y:22.5%" data-stage="1" data-tag="HAG-101" aria-label="HAG-101 hot air generator"><span>HAG-101</span></button>
+              <button class="pfd-hotspot" style="--x:54.5%;--y:32%" data-stage="2" data-tag="FX-101" aria-label="FX-101 flux dosing hopper"><span>FX-101</span></button>
+              <button class="pfd-hotspot" style="--x:48.0%;--y:29%" data-stage="2" data-tag="NG-101" aria-label="NG-101 natural gas burner train"><span>NG-101</span></button>
+              <button class="pfd-hotspot" style="--x:48.0%;--y:35%" data-stage="2" data-tag="O2-101" aria-label="O2-101 smelting oxygen supply"><span>O2-101</span></button>
+              <button class="pfd-hotspot" style="--x:30.7%;--y:57.5%" data-stage="1" data-tag="DC-101" aria-label="DC-101 decoating kiln"><span>DC-101</span></button>
+              <button class="pfd-hotspot" style="--x:40.8%;--y:45.5%" data-stage="1" data-tag="BL-101" aria-label="BL-101 blending hopper"><span>BL-101</span></button>
+              <button class="pfd-hotspot" style="--x:46.4%;--y:45.5%" data-stage="1" data-tag="CH-101" aria-label="CH-101 charging machine"><span>CH-101</span></button>
+              <button class="pfd-hotspot" style="--x:51.5%;--y:45.5%" data-stage="2" data-tag="RF-101" aria-label="RF-101 rotary furnace"><span>RF-101</span></button>
+              <button class="pfd-hotspot" style="--x:55.2%;--y:45.5%" data-stage="2" data-tag="LA-101" aria-label="LA-101 launder"><span>LA-101</span></button>
+              <button class="pfd-hotspot" style="--x:67.0%;--y:45.5%" data-stage="2" data-tag="LA-102" aria-label="LA-102 launder"><span>LA-102</span></button>
+              <button class="pfd-hotspot" style="--x:77.8%;--y:45.5%" data-stage="2" data-tag="LA-103" aria-label="LA-103 launder"><span>LA-103</span></button>
+              <button class="pfd-hotspot" style="--x:62.0%;--y:45.5%" data-stage="2" data-tag="HF-101" aria-label="HF-101 holding furnace"><span>HF-101</span></button>
+              <button class="pfd-hotspot" style="--x:64.6%;--y:22%" data-stage="2" data-tag="AD-101" aria-label="AD-101 Al-Si50 hopper"><span>AD-101</span></button>
+              <button class="pfd-hotspot" style="--x:64.6%;--y:31%" data-stage="2" data-tag="AD-102" aria-label="AD-102 Al-Cu50 hopper"><span>AD-102</span></button>
+              <button class="pfd-hotspot" style="--x:64.6%;--y:40%" data-stage="2" data-tag="AD-103" aria-label="AD-103 P1020 hopper"><span>AD-103</span></button>
+              <button class="pfd-hotspot" style="--x:75.0%;--y:30%" data-stage="2" data-tag="AR-101" aria-label="AR-101 argon supply"><span>AR-101</span></button>
+              <button class="pfd-hotspot" style="--x:73.2%;--y:45.5%" data-stage="2" data-tag="DG-101" aria-label="DG-101 rotary degasser"><span>DG-101</span></button>
+              <button class="pfd-hotspot" style="--x:81.1%;--y:45.5%" data-stage="2" data-tag="FF-101" aria-label="FF-101 ceramic filter"><span>FF-101</span></button>
+              <button class="pfd-hotspot" style="--x:88.0%;--y:45.5%" data-stage="3" data-tag="CS-101" aria-label="CS-101 casting machine"><span>CS-101</span></button>
+              <button class="pfd-hotspot" style="--x:88.0%;--y:55.5%" data-stage="3" data-tag="IC-101" aria-label="IC-101 ingot cooler"><span>IC-101</span></button>
+              <button class="pfd-hotspot" style="--x:88.0%;--y:68.5%" data-stage="3" data-tag="CW-101" aria-label="CW-101 ingot stacker"><span>CW-101</span></button>
+              <button class="pfd-hotspot" style="--x:52.5%;--y:11%" data-stage="4" data-tag="CY-301" aria-label="CY-301 cyclone"><span>CY-301</span></button>
+              <button class="pfd-hotspot" style="--x:69.8%;--y:1.8%" data-stage="4" data-tag="CWS-301" aria-label="CWS-301 circulating water system"><span>CWS-301</span></button>
+              <button class="pfd-hotspot" style="--x:58.2%;--y:11%" data-stage="4" data-tag="HX-301" aria-label="HX-301 heat recovery"><span>HX-301</span></button>
+              <button class="pfd-hotspot" style="--x:63.5%;--y:11%" data-stage="4" data-tag="GC-301" aria-label="GC-301 gas cooler"><span>GC-301</span></button>
+              <button class="pfd-hotspot" style="--x:69.5%;--y:11%" data-stage="4" data-tag="BF-301" aria-label="BF-301 bag filter"><span>BF-301</span></button>
+              <button class="pfd-hotspot" style="--x:77.1%;--y:11%" data-stage="4" data-tag="ST-301" aria-label="ST-301 exhaust stack"><span>ST-301</span></button>
+              <button class="pfd-hotspot" style="--x:73.2%;--y:77.5%" data-stage="4" data-tag="SW-401" aria-label="SW-401 dross press"><span>SW-401</span></button>
+              <button class="pfd-hotspot" style="--x:79.0%;--y:77.5%" data-stage="4" data-tag="SW-402" aria-label="SW-402 slag separator"><span>SW-402</span></button>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#52647a]">
+            <span><b class="text-[#FD8A0C]">●</b> <span id="pfd-foot-hint">Select any pulsing equipment pin to inspect mass &amp; energy telemetry below.</span></span>
+            <button id="pfd-clear-btn" type="button" class="text-[#144F8B] font-semibold hover:underline cursor-pointer">Clear pin selection</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronized Stage Inspector & Live Telemetry -->
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 bg-white rounded-xl border border-[#C8C8C8] overflow-hidden shadow-sm">
+          <div id="process-tabs" class="flex overflow-x-auto border-b border-[#C8C8C8] bg-[#FEFDFC]"></div>
+          <div id="process-stage-panel" class="p-6 space-y-6"></div>
+        </div>
+
+        <aside class="lg:col-span-5 bg-white rounded-xl border border-[#C8C8C8] p-6 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-[#dbe3eb] pb-3">
+            <div>
+              <div id="tel-source" class="telemetry-source fallback mb-2"><i></i><span>DESIGN BASIS</span></div>
+              <h2 id="tel-title" class="text-lg font-bold text-[#073467]">Feedstock Intake &amp; Sorting</h2>
+              <p id="tel-sub" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <a id="tel-3d-link" href="./process.html" class="shrink-0 px-3 py-1.5 rounded text-[11px] font-bold bg-[#073467] text-white hover:bg-[#144F8B] transition-colors">Inspect in 3D ↗</a>
+          </div>
+          <div id="tel-body" class="space-y-4 text-xs"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer id="site-footer" class="bg-[#073467] text-white border-t border-[#144F8B]"></footer>
+
+  <script>
+    const PFD_DATA = {
+      en: {
+        eyebrow: "PROCESS FLOW DIAGRAM · PFD-A380-001",
+        title: "Secondary A380 Smelting & Refining Blueprint",
+        sub: "Interactive engineering flow diagram covering all 38 tagged equipment units across five process stages. Click any pin to inspect mass/energy balances or jump directly to that machine in the 3D Digital Twin.",
+        btn3d: "Open 3D Digital Twin ↗",
+        footHint: "Select any pulsing equipment pin to inspect mass & energy telemetry below.",
+        clearBtn: "Clear pin selection",
+        inspect3d: "Inspect in 3D ↗",
+        temp: "Operating Temperature",
+        inputs: "INPUTS",
+        outputs: "OUTPUTS",
+        energy: "ENERGY & UTILITIES",
+        stages: [
+          { step: "01", name: "Feedstock Intake & Sorting", summary: "Separate handling lines for High-Grade (6061) and Low-Grade (3004/5182) aluminum scrap to remove ferrous and non-conforming rejects.",
+            inputs: [["High-Grade 6061 Scrap", "22,000 t/yr · 2.78 t/h"], ["Low-Grade 3004/5182 Scrap", "18,500 t/yr · 2.34 t/h"]],
+            outputs: [["Sorted 6061", "20,900 t/yr"], ["Sorted Low-Grade", "14,800 t/yr"], ["Non-Al Rejects", "4,800 t/yr"]],
+            energy: [["Electrical Motor Power", "12 kWh/t"], ["Sorting + Conveyors", "0.226 GJ/hr"]],
+            equipment: [
+              { tag: "F-101 / F-102", primary: "F-101", name: "High & Low Grade Feed Hoppers" },
+              { tag: "VF-101 / VF-102", primary: "VF-101", name: "Vibrating Feeders" },
+              { tag: "SORT-101 / SORT-102", primary: "SORT-101", name: "Eddy-Current & Optical Sorting Units" },
+              { tag: "BC-101 – BC-104", primary: "BC-101", name: "Sorted & Outlet Belt Conveyors" }
+            ]
+          },
+          { step: "02", name: "Thermal Pre-Treatment & Blending", summary: "Moisture removal on 6061 scrap and thermal paint/coating stripping on 3004/5182 scrap before batch blending.",
+            inputs: [["Sorted 6061 + 3004/5182", "35,700 t/yr"], ["Recycled Al Returns", "1,053.71 t/yr"]],
+            outputs: [["Blended Charge (BL-101)", "36,167.31 t/yr · 4.57 t/h"], ["Evaporated Moisture / VOC", "586.40 t/yr"]],
+            energy: [["Dryer Thermal Input", "1.169 GJ/hr"], ["Decoating Burner", "0.863 GJ/hr"], ["HX-301 Heat Recovered", "0.120 GJ/hr"]],
+            equipment: [
+              { tag: "DR-101", primary: "DR-101", name: "Rotary Dryer (with HAG-101)" },
+              { tag: "DC-101", primary: "DC-101", name: "Thermal Decoating Kiln" },
+              { tag: "BL-101", primary: "BL-101", name: "Charge Blending Silo" },
+              { tag: "CH-101", primary: "CH-101", name: "Furnace Charging Machine" }
+            ]
+          },
+          { step: "03", name: "Melting, Alloying & Refining", summary: "Oxy-fuel rotary melting under protective flux cover, followed by composition adjustment, argon degassing, and ceramic filtration.",
+            inputs: [["Blended Charge (BL-101)", "36,167.31 t/yr"], ["Al-Si50 / Al-Cu50 / P1020", "10,681.81 t/yr"], ["Salt Flux (FX-101)", "3,869.90 t/yr"]],
+            outputs: [["Filtered Molten A380", "45,226.13 t/yr · 730°C"], ["Rotary Dross + MgO Skim", "6,519.32 t/yr"]],
+            energy: [["RF-101 Thermal Input", "8.421 GJ/hr"], ["HF-101 Thermal Load", "6.625 GJ/hr"]],
+            equipment: [
+              { tag: "RF-101", primary: "RF-101", name: "Tilting Rotary Furnace (NG/O2/FX)" },
+              { tag: "HF-101", primary: "HF-101", name: "Holding/Refining Furnace (AD-101..103)" },
+              { tag: "DG-101", primary: "DG-101", name: "Rotary Argon Degasser (AR-101)" },
+              { tag: "FF-101", primary: "FF-101", name: "Ceramic Foam Filter Box" }
+            ]
+          },
+          { step: "04", name: "Ingot Casting & Stacking", summary: "Continuous casting into 5 kg trapezoidal molds, water-assisted cooling, and automated interlocking pallet stacking.",
+            inputs: [["Filtered Molten A380", "45,226.13 t/yr · 730°C"], ["Circulating Cooling Water", "996,044.20 t/yr · 30°C"]],
+            outputs: [["Cast A380 Ingots", "45,000 t/yr · 136.36 t/day"], ["Casting Rejects → BL-101", "226.13 t/yr"], ["Finished Ingot Temp.", "~80°C"]],
+            energy: [["Casting Electricity", "8 kWh/t · 0.164 GJ/hr"], ["Cooling Duty", "5.145 GJ/hr"]],
+            equipment: [
+              { tag: "CS-101", primary: "CS-101", name: "Continuous Ingot Casting Machine" },
+              { tag: "IC-101", primary: "IC-101", name: "Ingot Water-Spray Cooling Tunnel" },
+              { tag: "CW-101", primary: "CW-101", name: "Automated Ingot Stacker & Strapper" }
+            ]
+          },
+          { step: "05", name: "Off-Gas, Water & Slag Recovery", summary: "Multi-stage flue gas cleaning with heat recovery, closed-loop cooling water circulation, and metallic aluminum recovery from slag.",
+            inputs: [["Furnace + Decoating Off-Gas", "13,477.61 t/yr"], ["Rotary Dross + MgO Skim", "6,519.32 t/yr"]],
+            outputs: [["Recovered Metallic Al → BL-101", "195.16 t/yr"], ["Clean Stack Gas (ST-301)", "13,391.02 t/yr"], ["Final Solid Waste", "10,668.97 t/yr"]],
+            energy: [["Heat Recovered (HX-301)", "0.120 GJ/hr"], ["APC + Crusher Power", "0.097 GJ/hr"]],
+            equipment: [
+              { tag: "CY-301 / HX-301", primary: "CY-301", name: "Cyclone Separator & Heat Recovery" },
+              { tag: "BF-301 / ST-301", primary: "BF-301", name: "Baghouse Filter & Exhaust Stack" },
+              { tag: "CWS-301", primary: "CWS-301", name: "3-Cell Circulating Cooling Tower" },
+              { tag: "SW-401 / SW-402", primary: "SW-401", name: "Dross Press & Slag Crusher/Separator" }
+            ]
+          }
+        ]
+      },
+      id: {
+        eyebrow: "DIAGRAM ALIR PROSES · PFD-A380-001",
+        title: "Cetak Biru Peleburan & Pemurnian A380 Sekunder",
+        sub: "Diagram alir rekayasa interaktif yang mencakup 38 unit peralatan bertag di lima tahap proses. Klik pin untuk melihat neraca massa/energi atau langsung buka mesin tersebut di Digital Twin 3D.",
+        btn3d: "Buka Digital Twin 3D ↗",
+        footHint: "Pilih pin peralatan yang berdenyut untuk memeriksa telemetri massa & energi di bawah.",
+        clearBtn: "Hapus pilihan pin",
+        inspect3d: "Inspeksi di 3D ↗",
+        temp: "Temperatur Operasi",
+        inputs: "MASUKAN",
+        outputs: "KELUARAN",
+        energy: "ENERGI & UTILITAS",
+        stages: [
+          { step: "01", name: "Penerimaan & Penyortiran Scrap", summary: "Jalur penanganan terpisah untuk scrap High-Grade (6061) dan Low-Grade (3004/5182) untuk memisahkan pengotor besi dan material reject.",
+            inputs: [["Scrap High-Grade 6061", "22.000 t/thn · 2,78 t/jam"], ["Scrap Low-Grade 3004/5182", "18.500 t/thn · 2,34 t/jam"]],
+            outputs: [["6061 Terpilah", "20.900 t/thn"], ["Low-Grade Terpilah", "14.800 t/thn"], ["Reject Non-Al", "4.800 t/thn"]],
+            energy: [["Daya Motor Listrik", "12 kWh/t"], ["Sortir + Konveyor", "0,226 GJ/jam"]],
+            equipment: [
+              { tag: "F-101 / F-102", primary: "F-101", name: "Hopper Umpan High & Low Grade" },
+              { tag: "VF-101 / VF-102", primary: "VF-101", name: "Vibrating Feeder" },
+              { tag: "SORT-101 / SORT-102", primary: "SORT-101", name: "Unit Sortir Eddy-Current & Optik" },
+              { tag: "BC-101 – BC-104", primary: "BC-101", name: "Konveyor Sabuk Material Terpilah" }
+            ]
+          },
+          { step: "02", name: "Pra-Perlakuan Termal & Blending", summary: "Pengeringan kadar air pada scrap 6061 dan penghilangan lapisan cat/coating pada scrap 3004/5182 sebelum pencampuran muatan.",
+            inputs: [["Scrap Terpilah 6061 + 3004/5182", "35.700 t/thn"], ["Daur Ulang Al", "1.053,71 t/thn"]],
+            outputs: [["Muatan Campuran (BL-101)", "36.167,31 t/thn · 4,57 t/jam"], ["Uap Air / VOC", "586,40 t/thn"]],
+            energy: [["Input Termal Dryer", "1,169 GJ/jam"], ["Burner Decoating", "0,863 GJ/jam"], ["Panas Pulih HX-301", "0,120 GJ/jam"]],
+            equipment: [
+              { tag: "DR-101", primary: "DR-101", name: "Rotary Dryer (dengan HAG-101)" },
+              { tag: "DC-101", primary: "DC-101", name: "Kiln Decoating Termal" },
+              { tag: "BL-101", primary: "BL-101", name: "Silo Blending Muatan" },
+              { tag: "CH-101", primary: "CH-101", name: "Mesin Pengumpan Tungku" }
+            ]
+          },
+          { step: "03", name: "Peleburan, Pemaduan & Pemurnian", summary: "Peleburan rotary oxy-fuel dengan fluks pelindung, dilanjutkan penyesuaian komposisi di holding furnace, degassing argon, dan filtrasi keramik.",
+            inputs: [["Muatan Campuran (BL-101)", "36.167,31 t/thn"], ["Al-Si50 / Al-Cu50 / P1020", "10.681,81 t/thn"], ["Fluks Garam (FX-101)", "3.869,90 t/thn"]],
+            outputs: [["A380 Cair Terfilter", "45.226,13 t/thn · 730°C"], ["Dross Rotary + Skim MgO", "6.519,32 t/thn"]],
+            energy: [["Input Termal RF-101", "8,421 GJ/jam"], ["Beban Termal HF-101", "6,625 GJ/jam"]],
+            equipment: [
+              { tag: "RF-101", primary: "RF-101", name: "Tilting Rotary Furnace (NG/O2/FX)" },
+              { tag: "HF-101", primary: "HF-101", name: "Holding/Refining Furnace (AD-101..103)" },
+              { tag: "DG-101", primary: "DG-101", name: "Rotary Argon Degasser (AR-101)" },
+              { tag: "FF-101", primary: "FF-101", name: "Kotak Filter Keramik" }
+            ]
+          },
+          { step: "04", name: "Pencetakan & Penumpukan Ingot", summary: "Pencetakan kontinu ke cetakan trapesium ~5 kg, pendinginan konveyor, dan penumpukan palet interlocking otomatis.",
+            inputs: [["A380 Cair Terfilter", "45.226,13 t/thn · 730°C"], ["Air Pendingin Sirkulasi", "996.044,20 t/thn · 30°C"]],
+            outputs: [["Ingot A380 Tercetak", "45.000 t/thn · 136,36 t/hari"], ["Reject Casting → BL-101", "226,13 t/thn"], ["Suhu Akhir Ingot", "~80°C"]],
+            energy: [["Listrik Casting", "8 kWh/t · 0,164 GJ/jam"], ["Beban Pendinginan", "5,145 GJ/jam"]],
+            equipment: [
+              { tag: "CS-101", primary: "CS-101", name: "Mesin Pencetak Ingot Kontinu" },
+              { tag: "IC-101", primary: "IC-101", name: "Terowongan Pendingin Semprot Air" },
+              { tag: "CW-101", primary: "CW-101", name: "Stacker & Strapper Ingot Otomatis" }
+            ]
+          },
+          { step: "05", name: "Pengolahan Gas Buang, Air & Slag", summary: "Pembersihan gas buang bertingkat dengan pemulihan panas, sirkulasi air tertutup, dan pemulihan Al metalik dari slag.",
+            inputs: [["Gas Furnace + Decoating", "13.477,61 t/thn"], ["Dross + Skim MgO", "6.519,32 t/thn"]],
+            outputs: [["Al Metalik Pulih → BL-101", "195,16 t/thn"], ["Gas Bersih Cerobong (ST-301)", "13.391,02 t/thn"], ["Limbah Padat Akhir", "10.668,97 t/thn"]],
+            energy: [["Panas Pulih (HX-301)", "0,120 GJ/jam"], ["Listrik APC + Crusher", "0,097 GJ/jam"]],
+            equipment: [
+              { tag: "CY-301 / HX-301", primary: "CY-301", name: "Cyclone Separator & Heat Recovery" },
+              { tag: "BF-301 / ST-301", primary: "BF-301", name: "Baghouse Filter & Cerobong Gas Buang" },
+              { tag: "CWS-301", primary: "CWS-301", name: "Menara Pendingin Sirkulasi 3 Sel" },
+              { tag: "SW-401 / SW-402", primary: "SW-401", name: "Dross Press & Crusher/Separator Slag" }
+            ]
+          }
+        ]
+      }
+    };
+
+    let activeStage = 0, selectedTag = null;
+    const csvMap = new Map();
+
+    function parseCSV(text) {
+      const rows = []; let row = [], field = '', i = 0, inQ = false;
+      if (text.charCodeAt(0) === 0xFEFF) i = 1;
+      for (; i < text.length; i++) {
+        const c = text[i];
+        if (inQ) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; } else field += c; }
+        else if (c === '"') inQ = true;
+        else if (c === ',') { row.push(field); field = ''; }
+        else if (c === '\r' || c === '\n') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+        else field += c;
+      }
+      if (field || row.length) { row.push(field); rows.push(row); }
+      return rows.filter(r => r.some(v => v.trim() !== ''));
+    }
+    const splitItems = s => !s ? [] : String(s).split('|').map(x => x.trim()).filter(Boolean).map(it => { const m = it.match(/^([^:=]+?)\s*[:=]\s*(.+)$/); return m ? [m[1].trim(), m[2].trim()] : [it, '']; });
+
+    async function loadCSV() {
+      const url = window.NOZ_SITE.mbEbSheetCsvUrl;
+      const badge = document.getElementById('csv-status-badge');
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = parseCSV(await res.text());
+        const head = rows[0].map(h => h.trim().toLowerCase());
+        const idx = k => head.indexOf(k);
+        rows.slice(1).forEach(r => {
+          const rawTag = (r[idx('tag')] || '').trim().toUpperCase();
+          if (!rawTag) return;
+          const rec = {
+            temp: (r[idx('temp_c')] || '').trim(),
+            en: { inputs: splitItems(r[idx('inputs_en')]), outputs: splitItems(r[idx('outputs_en')]), energy: splitItems(r[idx('energy_en')]) },
+            id: { inputs: splitItems(r[idx('inputs_id')]), outputs: splitItems(r[idx('outputs_id')]), energy: splitItems(r[idx('energy_id')]) }
+          };
+          rawTag.split(/\s*[\/,;]\s*/).forEach(t => csvMap.set(t.trim(), rec));
+        });
+        badge.textContent = `LIVE · WEB_TELEMETRY CSV (${csvMap.size} tags)`;
+      } catch (e) {
+        badge.textContent = 'DESIGN BASIS · OFFLINE FALLBACK';
+      }
+      renderPFD();
+    }
+
+    function renderPFD() {
+      const lang = window.currentLang;
+      const t = PFD_DATA[lang];
+      const st = t.stages[activeStage];
+
+      document.getElementById('pfd-eyebrow').textContent = t.eyebrow;
+      document.getElementById('pfd-title').textContent = t.title;
+      document.getElementById('pfd-sub').textContent = t.sub;
+      document.getElementById('btn-launch-3d').querySelector('span').textContent = t.btn3d;
+      document.getElementById('pfd-foot-hint').textContent = t.footHint;
+      document.getElementById('pfd-clear-btn').textContent = t.clearBtn;
+      document.getElementById('pfd-stage-chip').textContent = `STAGE ${st.step}`;
+
+      document.querySelectorAll('.pfd-hotspot').forEach(pin => {
+        pin.classList.toggle('active', selectedTag === pin.dataset.tag);
+      });
+
+      document.getElementById('process-tabs').innerHTML = t.stages.map((s, idx) => `
+        <button type="button" onclick="selectStage(${idx})" class="px-4 py-3.5 text-left text-xs whitespace-nowrap transition-colors cursor-pointer ${idx === activeStage ? 'tab-active' : 'text-slate-600 hover:text-[#073467]'}">
+          <span class="font-mono mr-1 ${idx === activeStage ? 'text-[#FD8A0C]' : 'text-slate-400'}">${s.step}</span>${s.name}
+        </button>
+      `).join('');
+
+      document.getElementById('process-stage-panel').innerHTML = `
+        <div class="space-y-2">
+          <span class="text-xs font-mono font-bold text-[#144F8B]">STAGE ${st.step}</span>
+          <h3 class="text-lg font-bold text-[#073467]">${st.name}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${st.summary}</p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          ${st.equipment.map(eq => {
+            const isAct = selectedTag && (eq.tag.includes(selectedTag) || eq.primary === selectedTag);
+            return `
+              <div onclick="selectEquipmentPin('${eq.primary}', ${activeStage})" class="eq-card rounded-lg border border-[#C8C8C8] bg-[#FEFDFC] p-3.5 ${isAct ? 'active-pin' : ''}">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-mono text-xs font-bold text-[#073467] bg-[#073467]/5 px-2 py-0.5 rounded">${eq.tag}</span>
+                  <a href="./process.html?tag=${encodeURIComponent(eq.primary)}" onclick="event.stopPropagation()" class="text-[10px] font-bold text-[#FD8A0C] hover:underline">${t.inspect3d}</a>
+                </div>
+                <p class="text-xs font-medium text-slate-700">${eq.name}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const liveRec = selectedTag ? csvMap.get(selectedTag) : null;
+      const streamData = liveRec ? liveRec[lang] : st;
+      const srcEl = document.getElementById('tel-source');
+      srcEl.className = `telemetry-source ${liveRec ? 'live' : 'fallback'} mb-2`;
+      srcEl.innerHTML = `<i></i><span>${liveRec ? `LIVE CSV · ${selectedTag}` : `DESIGN BASIS · STAGE ${st.step}`}</span>`;
+
+      document.getElementById('tel-title').textContent = selectedTag ? `${selectedTag} · ${st.name}` : st.name;
+      document.getElementById('tel-sub').textContent = `Stage ${st.step} of 05`;
+      const linkEl = document.getElementById('tel-3d-link');
+      linkEl.textContent = t.inspect3d;
+      linkEl.href = selectedTag ? `./process.html?tag=${encodeURIComponent(selectedTag)}` : `./process.html?stage=${activeStage}`;
+
+      const renderRows = (label, rows) => rows && rows.length ? `
+        <div>
+          <div class="text-[10px] font-black tracking-wider text-[#144F8B] uppercase mb-1.5">${label}</div>
+          <div class="space-y-1">
+            ${rows.map(([k, v]) => `<div class="flex justify-between gap-3 px-2.5 py-1.5 rounded bg-[#f2f6fa]"><span class="text-slate-600">${k}</span><strong class="font-mono text-[#073467] whitespace-nowrap">${v}</strong></div>`).join('')}
+          </div>
+        </div>` : '';
+
+      const tempHtml = liveRec && liveRec.temp
+        ? `<div class="flex justify-between gap-3 px-2.5 py-1.5 rounded bg-[#fff4e6]"><span class="text-[#9a4d00] font-semibold">${t.temp}</span><strong class="font-mono text-[#b85d00]">${/°/.test(liveRec.temp) ? liveRec.temp : liveRec.temp + ' °C'}</strong></div>`
+        : '';
+
+      document.getElementById('tel-body').innerHTML = `
+        ${tempHtml}
+        ${renderRows(t.inputs, streamData.inputs)}
+        ${renderRows(t.outputs, streamData.outputs)}
+        ${renderRows(t.energy, streamData.energy)}
+      `;
+    }
+
+    window.selectStage = function(idx) {
+      activeStage = Math.max(0, Math.min(4, idx));
+      selectedTag = null;
+      renderPFD();
+    };
+    window.selectEquipmentPin = function(tag, stageIdx) {
+      activeStage = stageIdx;
+      selectedTag = tag;
+      renderPFD();
+    };
+
+    document.getElementById('pfd-hotspots').addEventListener('click', e => {
+      const pin = e.target.closest('.pfd-hotspot');
+      if (!pin) return;
+      activeStage = Number(pin.dataset.stage);
+      selectedTag = pin.dataset.tag;
+      renderPFD();
+    });
+    document.getElementById('pfd-clear-btn').addEventListener('click', () => {
+      selectedTag = null;
+      renderPFD();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('stage')) activeStage = Math.max(0, Math.min(4, parseInt(params.get('stage'), 10) || 0));
+    if (params.has('tag')) {
+      selectedTag = params.get('tag').toUpperCase();
+      const pin = document.querySelector(`.pfd-hotspot[data-tag="${selectedTag}"]`);
+      if (pin) activeStage = Number(pin.dataset.stage);
+    }
+
+    window.onNozuLanguageChange = () => { window.initNozuLayout('pfd'); renderPFD(); };
+    window.initNozuLayout('pfd');
+    renderPFD();
+    loadCSV();
+  </script>
+</body>
+</html>

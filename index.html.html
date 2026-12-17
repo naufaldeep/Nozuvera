@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nozuvera — Secondary A380 Aluminum Ingot Manufacturing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./site-shared.js"></script>
+  <style>
+    :root { --navy:#073467; --steel:#144F8B; --orange:#FD8A0C; --gray:#C8C8C8; --offwhite:#FEFDFC; }
+    html { scroll-behavior: smooth; }
+    body { background-color: var(--offwhite); color: #10243E; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .hero-section {
+      position: relative;
+      background-image: linear-gradient(90deg, rgba(7, 26, 52, 0.78) 0%, rgba(7, 26, 52, 0.52) 58%, rgba(7, 26, 52, 0.18) 100%), url("./nozuvera-plant-drone.jpeg");
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      min-height: calc(100vh - 5rem); display: flex; align-items: center;
+    }
+    .ingot-viewer-wrap {
+      position:relative;overflow:hidden;border:1px solid #c8c8c8;border-radius:12px;
+      background:linear-gradient(145deg,#071d36 0%,#0c3159 55%,#144f8b 100%);
+      box-shadow:0 12px 30px rgba(7,52,103,.14);
+    }
+    .ingot-viewer-toolbar { position:absolute;z-index:4;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none; }
+    .ingot-viewer-toolbar > * { pointer-events:auto; }
+    .ingot-viewer-title { color:#fff;font-size:10px;font-weight:900;letter-spacing:.12em; }
+    .ingot-mode-switch { display:flex;gap:4px;padding:3px;border-radius:7px;background:rgba(255,255,255,.12); }
+    .ingot-mode-btn { padding:6px 8px;border-radius:5px;color:rgba(255,255,255,.72);font-size:9px;font-weight:800;border:1px solid transparent;cursor:pointer; }
+    .ingot-mode-btn.active { color:#073467;background:#FEFDFC;border-color:#fff; }
+    #ingot-viewer-canvas { position:absolute;inset:0;width:100%;height:100%; }
+    #ingot-viewer-canvas canvas { display:block;width:100%;height:100%; }
+    .ingot-viewer-caption { position:absolute;z-index:4;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none; }
+    .ingot-viewer-caption strong { display:block;color:#fff;font-size:12px;font-weight:900; }
+    .ingot-viewer-caption span { display:block;margin-top:3px;color:rgba(255,255,255,.72);font-size:9px; }
+    .ingot-viewer-badge { padding:6px 8px;border:1px solid rgba(255,255,255,.35);border-radius:5px;background:rgba(7,52,103,.5);color:#fff;font:800 9px ui-monospace,monospace;white-space:nowrap; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#144F8B] selection:text-white">
+  <header id="site-header" class="sticky top-0 z-50 bg-[#FEFDFC]/95 backdrop-blur border-b border-[#C8C8C8]/70"></header>
+
+  <!-- 1. HERO -->
+  <section id="top" class="hero-section border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
+      <div class="max-w-2xl space-y-6">
+        <h1 id="hero-tagline" class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#FEFDFC] leading-[1.15] drop-shadow">
+          Circular process for precision casting industry.
+        </h1>
+        <p id="hero-sub" class="text-base sm:text-lg text-[#FEFDFC]/90 leading-relaxed"></p>
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="./contact.html" id="hero-cta1" class="px-6 py-3.5 rounded font-semibold text-sm bg-[#073467] text-white hover:bg-[#144F8B] transition-colors shadow-sm"></a>
+          <a href="./process.html" id="hero-cta2" class="px-6 py-3.5 rounded font-semibold text-sm border border-[#FEFDFC]/70 text-[#FEFDFC] bg-white/15 backdrop-blur hover:bg-white/25 transition-colors"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. OVERVIEW & KPI STRIP -->
+  <section id="about" class="py-16 lg:py-24 border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="max-w-3xl space-y-3">
+        <p id="about-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]"></p>
+        <h2 id="about-title" class="text-2xl sm:text-3xl font-bold text-[#073467]"></h2>
+        <p id="about-body" class="text-slate-700 leading-relaxed"></p>
+      </div>
+      <div id="about-pillars" class="grid md:grid-cols-3 gap-6"></div>
+      <div class="rounded-xl bg-gradient-to-r from-[#073467] to-[#144F8B] text-white p-6 sm:p-8 shadow-md">
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. A380 PRODUCT & 3D INGOT/PALLET VIEWER -->
+  <section id="product" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="max-w-3xl space-y-3">
+          <p id="prod-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]"></p>
+          <h2 id="prod-title" class="text-2xl sm:text-3xl font-bold text-[#073467]"></h2>
+          <p id="prod-sub" class="text-slate-700 leading-relaxed"></p>
+        </div>
+        <div id="tds-file-slot" class="shrink-0"></div>
+      </div>
+
+      <div class="rounded-lg border border-[#C8C8C8] bg-[#FEFDFC] p-6 sm:p-8">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="w-2.5 h-2.5 rounded-sm bg-[#FD8A0C]"></span>
+          <h3 id="astm-title" class="text-lg sm:text-xl font-bold text-[#073467]"></h3>
+        </div>
+        <p id="astm-desc" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-6 max-w-4xl"></p>
+        <div id="astm-points-grid" class="grid md:grid-cols-3 gap-6"></div>
+      </div>
+
+      <div class="space-y-4">
+        <h3 id="comp-title" class="text-lg sm:text-xl font-bold text-[#073467]"></h3>
+        <div class="overflow-x-auto rounded-lg border border-[#C8C8C8]">
+          <table class="min-w-full divide-y divide-[#C8C8C8] text-sm">
+            <thead class="bg-[#073467] text-white"><tr id="comp-table-head"></tr></thead>
+            <tbody id="comp-table-body" class="divide-y divide-[#C8C8C8]/60 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start pt-2">
+        <div class="lg:col-span-6 space-y-4">
+          <h3 id="ingot-title" class="text-lg sm:text-xl font-bold text-[#073467]"></h3>
+          <div class="overflow-hidden rounded-lg border border-[#C8C8C8]">
+            <table class="min-w-full divide-y divide-[#C8C8C8] text-sm">
+              <tbody id="ingot-spec-body" class="divide-y divide-[#C8C8C8]/60 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <div id="ingot-render-slot" class="ingot-viewer-wrap aspect-[4/3] w-full">
+            <div id="ingot-viewer-canvas" aria-label="Interactive 3D A380 ingot and pallet bundle model"></div>
+            <div class="ingot-viewer-toolbar">
+              <div class="ingot-viewer-title">A380 PRODUCT GEOMETRY · INTERACTIVE 3D</div>
+              <div class="ingot-mode-switch" role="group">
+                <button id="ingot-mode-single" type="button" class="ingot-mode-btn active">SINGLE INGOT</button>
+                <button id="ingot-mode-bundle" type="button" class="ingot-mode-btn">PALLET BUNDLE</button>
+              </div>
+            </div>
+            <div class="ingot-viewer-caption">
+              <div>
+                <strong id="ingot-viewer-name">A380 Trapezoidal Ingot</strong>
+                <span id="ingot-viewer-spec">680 × 80/70 × 38 mm · 4-side mold draft · approx. 5 kg</span>
+              </div>
+              <div class="ingot-viewer-badge" id="ingot-viewer-weight">~5 KG / UNIT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FEEDSTOCK STREAMS & ADDITIONS -->
+  <section id="feedstock" class="py-16 lg:py-24 border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="max-w-3xl space-y-3">
+        <p id="feed-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]"></p>
+        <h2 id="feed-title" class="text-2xl sm:text-3xl font-bold text-[#073467]"></h2>
+        <p id="feed-sub" class="text-slate-700 leading-relaxed"></p>
+      </div>
+      <div id="feedstock-cards" class="grid lg:grid-cols-2 gap-8"></div>
+      <div class="space-y-4">
+        <div class="space-y-1">
+          <h3 id="add-title" class="text-lg sm:text-xl font-bold text-[#073467]"></h3>
+          <p id="add-sub" class="text-sm text-slate-600 max-w-3xl"></p>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-[#C8C8C8]">
+          <table class="min-w-full divide-y divide-[#C8C8C8] text-sm">
+            <thead class="bg-[#073467] text-white"><tr id="additions-head"></tr></thead>
+            <tbody id="additions-body" class="divide-y divide-[#C8C8C8]/60 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="site-footer" class="bg-[#073467] text-white border-t border-[#144F8B]"></footer>
+
+  <script>
+    const PAGE_DATA = {
+      en: {
+        hero: {
+          tagline: "Circular process for precision casting industry.",
+          sub: "Engineered secondary A380 aluminum alloy ingots produced from controlled scrap streams for repeatable high-pressure die-casting performance.",
+          cta1: "Request Quote / Spec",
+          cta2: "Explore 3D Digital Twin"
+        },
+        kpis: [
+          { value: "45,000 MT/Yr", label: "Annual A380 Ingot Capacity", note: "Cast-ready secondary Al-Si-Cu output" },
+          { value: "2 Streams", label: "Controlled Scrap Feedstock", note: "High-Grade 6061 & Low-Grade 3004/5182" },
+          { value: "500–1,000 kg", label: "Interlocking Pallet Bundles", note: "~100–200 ingots/pallet (~5 kg/ingot)" },
+          { value: "KIIC Karawang", label: "Strategic Plant Location", note: "Direct corridor to automotive die-casters" }
+        ],
+        about: {
+          eyebrow: "OVERVIEW",
+          title: "Consistent Secondary Alloying Built for Industrial Die-Casters",
+          body: "Nozuvera transforms sorted industrial aluminum scrap into specification-grade secondary A380 ingots. By combining thermal pre-treatment, tilting rotary smelting, master-alloy composition trimming, rotary argon degassing, and ceramic filtration, the plant bridges circular scrap recovery with strict foundry tolerances.",
+          pillars: [
+            { title: "Controlled Feedstock Blending", desc: "Dedicated pre-treatment lines for wrought 6061 and coated 3004/5182 scrap streams prior to charge blending." },
+            { title: "Refined Melt Chemistry", desc: "Holding furnace trimming with Al-Si, Al-Cu, and P1020 additions paired with Ar degassing and ceramic filtration." },
+            { title: "Traceable Pallet Logistics", desc: "Uniform ~5 kg trapezoidal ingots stacked in interlocking steel-strapped bundles for safe forklift handling and furnace charging." }
+          ]
+        },
+        product: {
+          eyebrow: "PRODUCT SPECIFICATION & STANDARD ALIGNMENT",
+          title: "Secondary A380 Aluminum Alloy Ingot (Al-Si-Cu)",
+          sub: "Formulated for High-Pressure Die Casting (HPDC) across automotive housings, structural brackets, electronics enclosures, and heatsink components.",
+          astmTitle: "ASTM B179 Standard Alignment",
+          astmDesc: "Our A380 secondary ingot specification is structured to conform with ASTM B179 requirements for aluminum alloys in ingot form for remelting—covering chemical composition boundaries, physical ingot soundness, and heat/lot traceability.",
+          astmPoints: [
+            { title: "Chemical Composition Control", desc: "Plant nominal target chemistry is engineered inside ASTM B179 A380 elemental ranges, balancing fluidity (Si 8.5%) and mechanical strength (Cu 3.5%) while capping Fe at ≤ 1.0 wt%." },
+            { title: "Physical Soundness & Geometry", desc: "Trapezoidal ingot profile (680 × 80/70 × 38 mm, ~5 kg) cast under controlled cooling to minimize shrinkage cavities and surface entrapment." },
+            { title: "Lot Identification & Traceability", desc: "Each strapped pallet bundle (500–1,000 kg) is structured for heat-lot marking and batch certification prior to dispatch." }
+          ],
+          compTitle: "Chemical Composition: Plant Nominal Target vs. ASTM B179 Limits (wt%)",
+          compHeaders: ["Element", "A380 Ingot (wt%)", "ASTM B179 Reference (wt%)", "Metallurgical Role"],
+          ingotTitle: "Physical Ingot & Interlocking Bundle Dimensions",
+          downloadBtn: "Download A380 Spec Sheet (PDF)",
+          singleBtn: "SINGLE INGOT", bundleBtn: "PALLET BUNDLE",
+          singleName: "A380 Trapezoidal Ingot", singleSpec: "680 × 80/70 × 38 mm · 4-side mold draft · approx. 5 kg", singleWeight: "~5 KG / UNIT",
+          bundleName: "Interlocking Steel-Strapped Pallet Bundle", bundleSpec: "1,100 × 680 mm pallet · 12 nested layers · 168 ingots · 456 mm stack", bundleWeight: "≈840 KG / PALLET"
+        },
+        feedstock: {
+          eyebrow: "RAW MATERIAL PROCUREMENT",
+          title: "Accepted Aluminum Scrap Streams",
+          sub: "Our mass balance operates on two primary industrial scrap grades, supplemented by alloying additions to achieve 45,000 MT/yr of A380 output.",
+          labels: { annual: "Annual Feed", daily: "Daily", price: "Price Reference", yield: "Yield", quality: "Feed Condition", cas: "CAS No.", composition: "Nominal Feedstock Composition (wt%)" },
+          streams: [
+            { gradeBadge: "HIGH GRADE STREAM", title: "Wrought Alloy Scrap — Grade 6061", volumeAnnual: "22,000 tonnes / year", volumeDaily: "66.67 tonnes / day", priceRef: "$2.61 / kg", yield: "Process Yield: 95%", quality: "Moisture Content (M.C.) 1.0%", cas: "7429-90-5",
+              composition: [{ el:"Al",val:"96.20%"},{el:"Mg",val:"1.00%"},{el:"Si",val:"0.60%"},{el:"Fe",val:"0.50%"},{el:"Cu",val:"0.30%"},{el:"Zn",val:"0.20%"},{el:"Mn",val:"0.15%"},{el:"Cr",val:"0.05%"}] },
+            { gradeBadge: "LOW GRADE STREAM", title: "Sheet / Packaging Scrap — Grade 3004 / 5182", volumeAnnual: "18,500 tonnes / year", volumeDaily: "56.06 tonnes / day", priceRef: "$1.60 / kg", yield: "Process Yield: 80%", quality: "Coating / Paint 2.55%", cas: "7429-90-5",
+              composition: [{ el:"Al",val:"93.00%"},{el:"Mg",val:"2.50%"},{el:"Mn",val:"0.80%"},{el:"Fe",val:"0.50%"},{el:"Si",val:"0.25%"},{el:"Cu",val:"0.20%"},{el:"Zn",val:"0.20%"},{el:"Cr",val:"—"}] }
+          ],
+          addTitle: "Alloying & Flux Additions",
+          addSub: "Master alloys, primary aluminum and salt flux dosed at the rotary and holding furnaces to trim chemistry into the ASTM B179 A380 window.",
+          addHeaders: ["Material", "Annual Volume", "Daily Rate", "Price Reference", "CAS No."]
+        }
+      },
+      id: {
+        hero: {
+          tagline: "Circular process for precision casting industry.",
+          sub: "Produksi ingot paduan aluminium sekunder A380 berkapasitas 45.000 MT/tahun dengan konsistensi komposisi kimia tinggi untuk industri pengecoran presisi.",
+          cta1: "Minta Penawaran / Spek",
+          cta2: "Jelajahi Digital Twin 3D"
+        },
+        kpis: [
+          { value: "45.000 MT/Thn", label: "Kapasitas Ingot A380", note: "Produksi paduan sekunder Al-Si-Cu siap cor" },
+          { value: "2 Aliran Scrap", label: "Bahan Baku Terkontrol", note: "High-Grade 6061 & Low-Grade 3004/5182" },
+          { value: "500–1.000 kg", label: "Bundel Palet Interlocking", note: "~100–200 ingot/palet (~5 kg/ingot)" },
+          { value: "KIIC Karawang", label: "Lokasi Pabrik Strategis", note: "Dekat koridor industri die-casting otomotif" }
+        ],
+        about: {
+          eyebrow: "RINGKASAN & PROPOSISI NILAI",
+          title: "Paduan Aluminium Sekunder yang Konsisten untuk Industri Die-Casting",
+          body: "Nozuvera mengolah scrap aluminium industri terpilah menjadi ingot paduan sekunder A380 sesuai standar industri. Melalui pra-perlakuan termal, peleburan rotary furnace, penyesuaian komposisi master alloy, degassing argon, dan filtrasi keramik, pabrik ini menghubungkan daur ulang sirkular dengan toleransi ketat industri pengecoran.",
+          pillars: [
+            { title: "Pencampuran Bahan Baku Terkontrol", desc: "Jalur pra-perlakuan terpisah untuk scrap 6061 dan scrap berlapis 3004/5182 sebelum pencampuran muatan (blending)." },
+            { title: "Pemurnian Komposisi Lelehan", desc: "Penyesuaian komposisi di holding furnace dengan Al-Si, Al-Cu, dan P1020 disertai rotary argon degassing dan filter keramik." },
+            { title: "Logistik Palet Terlacak", desc: "Ingot trapesium seragam (~5 kg) disusun secara interlocking dengan pengikat baja untuk keamanan handling dan peleburan ulang." }
+          ]
+        },
+        product: {
+          eyebrow: "SPESIFIKASI PRODUK & KESESUAIAN STANDAR",
+          title: "Ingot Paduan Aluminium Sekunder A380 (Al-Si-Cu)",
+          sub: "Dirancang untuk High-Pressure Die Casting (HPDC) pada komponen otomotif, rumah transmisi, elektronik, dan heatsink.",
+          astmTitle: "Kesesuaian Standar ASTM B179",
+          astmDesc: "Spesifikasi ingot sekunder A380 kami disusun agar selaras dengan persyaratan ASTM B179 untuk ingot paduan aluminium cor—mencakup batas komposisi kimia, integritas fisik ingot, dan ketertelusuran batch.",
+          astmPoints: [
+            { title: "Kontrol Komposisi Kimia", desc: "Target nominal pabrik dirancang berada dalam rentang ASTM B179 A380, menyeimbangkan fluiditas (Si 8,5%) dan kekuatan mekanik (Cu 3,5%) dengan batas Fe ≤ 1,0 wt%." },
+            { title: "Bentuk & Kepadatan Fisik Ingot", desc: "Profil ingot trapesium (680 × 80/70 × 38 mm, ~5 kg) dicetak dengan pendinginan terkontrol untuk meminimalkan rongga penyusutan." },
+            { title: "Identifikasi & Ketertelusuran Lot", desc: "Setiap bundel palet (500–1.000 kg) disiapkan untuk penandaan nomor heat/lot dan sertifikasi batch sebelum pengiriman." }
+          ],
+          compTitle: "Komposisi Kimia: Target Nominal Pabrik vs. Batas ASTM B179 (wt%)",
+          compHeaders: ["Unsur", "Target Nominal Pabrik (wt%)", "Referensi ASTM B179 A380 (wt%)", "Peran Metalurgi"],
+          ingotTitle: "Dimensi Fisik Ingot & Bundel Palet Interlocking",
+          downloadBtn: "Unduh Lembar Spesifikasi A380 (PDF)",
+          singleBtn: "INGOT TUNGGAL", bundleBtn: "BUNDEL PALET",
+          singleName: "Ingot Trapesium A380", singleSpec: "680 × 80/70 × 38 mm · draft cetakan 4 sisi · sekitar 5 kg", singleWeight: "~5 KG / UNIT",
+          bundleName: "Bundel Palet Interlocking Berpengikat Baja", bundleSpec: "Palet 1.100 × 680 mm · 12 lapis interlocking · 168 ingot · tumpukan 456 mm", bundleWeight: "≈840 KG / PALET"
+        },
+        feedstock: {
+          eyebrow: "PENGADAAN BAHAN BAKU",
+          title: "Kategori Scrap Aluminium yang Diterima",
+          sub: "Neraca massa pabrik menggunakan dua aliran utama scrap industri yang dilengkapi penambahan paduan untuk mencapai kapasitas 45.000 MT/tahun ingot A380.",
+          labels: { annual: "Umpan Tahunan", daily: "Harian", price: "Referensi Harga", yield: "Yield", quality: "Kondisi Umpan", cas: "No. CAS", composition: "Komposisi Nominal Bahan Baku (wt%)" },
+          streams: [
+            { gradeBadge: "ALIRAN HIGH GRADE", title: "Scrap Paduan Tempa — Grade 6061", volumeAnnual: "22.000 ton / tahun", volumeDaily: "66,67 ton / hari", priceRef: "$2,61 / kg", yield: "Yield Proses: 95%", quality: "Kadar Air (M.C.) 1,0%", cas: "7429-90-5",
+              composition: [{ el:"Al",val:"96,20%"},{el:"Mg",val:"1,00%"},{el:"Si",val:"0,60%"},{el:"Fe",val:"0,50%"},{el:"Cu",val:"0,30%"},{el:"Zn",val:"0,20%"},{el:"Mn",val:"0,15%"},{el:"Cr",val:"0,05%"}] },
+            { gradeBadge: "ALIRAN LOW GRADE", title: "Scrap Lembaran / Kemasan — Grade 3004 / 5182", volumeAnnual: "18.500 ton / tahun", volumeDaily: "56,06 ton / hari", priceRef: "$1,60 / kg", yield: "Yield Proses: 80%", quality: "Coating / Cat 2,55%", cas: "7429-90-5",
+              composition: [{ el:"Al",val:"93,00%"},{el:"Mg",val:"2,50%"},{el:"Mn",val:"0,80%"},{el:"Fe",val:"0,50%"},{el:"Si",val:"0,25%"},{el:"Cu",val:"0,20%"},{el:"Zn",val:"0,20%"},{el:"Cr",val:"—"}] }
+          ],
+          addTitle: "Penambahan Paduan & Fluks",
+          addSub: "Master alloy, aluminium primer, dan fluks garam yang didosiskan di rotary dan holding furnace untuk menyesuaikan komposisi ke rentang ASTM B179 A380.",
+          addHeaders: ["Material", "Volume Tahunan", "Laju Harian", "Referensi Harga", "No. CAS"]
+        }
+      }
+    };
+
+    const TECH = {
+      composition: [
+        { element: "Al (Aluminum)", target: "86.20%", astm: "Balance", roleEn: "Primary matrix", roleId: "Matriks utama" },
+        { element: "Si (Silicon)", target: "8.50%", astm: "7.50 – 9.50%", roleEn: "Improves fluidity & castability", roleId: "Meningkatkan fluiditas & castability" },
+        { element: "Cu (Copper)", target: "3.50%", astm: "3.00 – 4.00%", roleEn: "Improves strength, hardness & machinability", roleId: "Meningkatkan kekuatan, kekerasan & machinability" },
+        { element: "Fe (Iron)", target: "1.00%", astm: "≤ 1.00%", roleEn: "Improves die-soldering resistance", roleId: "Meningkatkan ketahanan die-soldering" },
+        { element: "Mn (Manganese)", target: "0.50%", astm: "≤ 0.50%", roleEn: "Modifies Fe-intermetallic morphology", roleId: "Modifikasi morfologi intermetalik Fe" },
+        { element: "Zn (Zinc)", target: "0.20%", astm: "≤ 3.00%", roleEn: "Controlled residual", roleId: "Residual terkontrol" },
+        { element: "Mg (Magnesium)", target: "0.10%", astm: "≤ 0.10%", roleEn: "Controlled residual", roleId: "Residual terkontrol" },
+        { element: "Ni (Nickel)", target: "Trace / ≤ 0.50%", astm: "≤ 0.50%", roleEn: "Controlled residual", roleId: "Residual terkontrol" }
+      ],
+      ingotSpecs: [
+        { paramEn: "Product Form", paramId: "Bentuk Produk", val: "Trapezoidal Ingot (Sloped Side Walls)" },
+        { paramEn: "Overall Length", paramId: "Panjang Total", val: "680 mm" },
+        { paramEn: "Top / Bottom Width", paramId: "Lebar Atas / Bawah", val: "80 mm (top) / 70 mm (bottom)" },
+        { paramEn: "Thickness", paramId: "Tinggi", val: "38 mm" },
+        { paramEn: "Unit Ingot Weight", paramId: "Berat per Ingot", val: "~5 kg" },
+        { paramEn: "Bundle Weight", paramId: "Berat Total per Palet", val: "500 – 1,000 kg (100–200 ingots)" },
+        { paramEn: "Pallet Footprint", paramId: "Dimensi Palet Tipikal", val: "1,000–1,200 mm × 680 mm (10–20 layers)" },
+        { paramEn: "Stack Height & Strapping", paramId: "Tinggi Tumpukan & Pengikat", val: "450–900 mm with interlocking + steel straps" }
+      ],
+      additions: [
+        { nameEn: "Al-Si50 Master Alloy", nameId: "Master Alloy Al-Si50", annual: "7,499.67 t/yr", annualId: "7.499,67 t/tahun", daily: "22.73 t/day", dailyId: "22,73 t/hari", price: "$2.50 / kg", priceId: "$2,50 / kg", cas: "7429-90-5 / 7440-21-3" },
+        { nameEn: "Al-Cu50 Master Alloy", nameId: "Master Alloy Al-Cu50", annual: "2,997.12 t/yr", annualId: "2.997,12 t/tahun", daily: "9.08 t/day", dailyId: "9,08 t/hari", price: "$6.80 / kg", priceId: "$6,80 / kg", cas: "7429-90-5 / 7440-50-8" },
+        { nameEn: "Primary Aluminum P1020", nameId: "Aluminium Primer P1020", annual: "2,233.00 t/yr (design capacity)", annualId: "2.233,00 t/tahun (kapasitas desain)", daily: "6.77 t/day", dailyId: "6,77 t/hari", price: "$3.10 / kg", priceId: "$3,10 / kg", cas: "7429-90-5" },
+        { nameEn: "Salt Flux (50/50 NaCl/KCl)", nameId: "Fluks Garam (50/50 NaCl/KCl)", annual: "4,150.00 t/yr", annualId: "4.150,00 t/tahun", daily: "12.58 t/day", dailyId: "12,58 t/hari", price: "$0.30 / kg", priceId: "$0,30 / kg", cas: "7647-14-5 / 7447-40-7" }
+      ]
+    };
+
+    function renderHome() {
+      const lang = window.currentLang;
+      const t = PAGE_DATA[lang];
+      const isId = lang === 'id';
+
+      document.getElementById('hero-tagline').textContent = t.hero.tagline;
+      document.getElementById('hero-sub').textContent = t.hero.sub;
+      document.getElementById('hero-cta1').textContent = t.hero.cta1;
+      document.getElementById('hero-cta2').textContent = t.hero.cta2;
+
+      document.getElementById('about-eyebrow').textContent = t.about.eyebrow;
+      document.getElementById('about-title').textContent = t.about.title;
+      document.getElementById('about-body').textContent = t.about.body;
+      document.getElementById('about-pillars').innerHTML = t.about.pillars.map((p, i) => `
+        <div class="rounded-lg border border-[#C8C8C8] bg-white p-6 space-y-2 shadow-sm">
+          <div class="text-xs font-mono font-bold text-[#144F8B]">0${i + 1}</div>
+          <h3 class="text-base font-bold text-[#073467]">${p.title}</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">${p.desc}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('kpi-grid').innerHTML = t.kpis.map((k, idx) => `
+        <div class="border-l-2 ${idx === 0 ? 'border-[#FD8A0C]' : 'border-white/25'} pl-4">
+          <div class="text-[1.3rem] font-extrabold tracking-tight leading-snug text-[#FEFDFC]">${k.value}</div>
+          <div class="text-[0.72rem] font-semibold text-[#FEFDFC] mt-1">${k.label}</div>
+          <div class="text-[0.72rem] text-[#FEFDFC]/80 mt-0.5">${k.note}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('prod-eyebrow').textContent = t.product.eyebrow;
+      document.getElementById('prod-title').textContent = t.product.title;
+      document.getElementById('prod-sub').textContent = t.product.sub;
+      document.getElementById('astm-title').textContent = t.product.astmTitle;
+      document.getElementById('astm-desc').textContent = t.product.astmDesc;
+      document.getElementById('astm-points-grid').innerHTML = t.product.astmPoints.map(pt => `
+        <div class="rounded border border-[#C8C8C8]/80 bg-white p-4 space-y-1.5">
+          <h4 class="text-sm font-bold text-[#073467]">${pt.title}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${pt.desc}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('comp-title').textContent = t.product.compTitle;
+      document.getElementById('comp-table-head').innerHTML = t.product.compHeaders.map(h => `<th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">${h}</th>`).join('');
+      document.getElementById('comp-table-body').innerHTML = TECH.composition.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-semibold text-[#073467]">${r.element}</td>
+          <td class="px-4 py-3 font-mono font-semibold text-[#144F8B]">${r.target}</td>
+          <td class="px-4 py-3 font-mono text-slate-700">${r.astm}</td>
+          <td class="px-4 py-3 text-slate-600">${isId ? r.roleId : r.roleEn}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('ingot-title').textContent = t.product.ingotTitle;
+      document.getElementById('ingot-spec-body').innerHTML = TECH.ingotSpecs.map(s => `
+        <tr>
+          <td class="px-4 py-2.5 font-semibold text-[#073467] bg-[#FEFDFC] w-2/5">${isId ? s.paramId : s.paramEn}</td>
+          <td class="px-4 py-2.5 text-slate-700 font-medium">${s.val}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('ingot-mode-single').textContent = t.product.singleBtn;
+      document.getElementById('ingot-mode-bundle').textContent = t.product.bundleBtn;
+      if (window.updateIngotCaption) window.updateIngotCaption();
+
+      const tdsSlot = document.getElementById('tds-file-slot');
+      const pdf = window.NOZ_SITE.assets.tdsPdfPath;
+      tdsSlot.innerHTML = pdf
+        ? `<a href="${pdf}" download class="inline-flex items-center gap-2 px-4 py-2.5 rounded text-sm font-semibold bg-[#144F8B] text-white hover:bg-[#073467] transition-colors"><span>↓</span><span>${t.product.downloadBtn}</span></a>`
+        : `<div class="px-4 py-2.5 rounded border border-dashed border-[#C8C8C8] bg-[#FEFDFC] text-xs text-slate-600"><span class="font-semibold text-[#073467]">[${window.NOZ_SITE.assets.tdsPdfLabel}]</span></div>`;
+
+      document.getElementById('feed-eyebrow').textContent = t.feedstock.eyebrow;
+      document.getElementById('feed-title').textContent = t.feedstock.title;
+      document.getElementById('feed-sub').textContent = t.feedstock.sub;
+      const fl = t.feedstock.labels;
+      document.getElementById('feedstock-cards').innerHTML = t.feedstock.streams.map(st => `
+        <div class="rounded-lg border border-[#C8C8C8] bg-[#FEFDFC] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-block px-2.5 py-1 rounded text-[11px] font-bold tracking-wider bg-[#073467] text-white">${st.gradeBadge}</span>
+              <span class="inline-block px-2 py-1 rounded text-[11px] font-mono font-semibold bg-white border border-[#C8C8C8] text-slate-600">${fl.cas} ${st.cas}</span>
+            </div>
+            <h3 class="text-xl font-bold text-[#073467]">${st.title}</h3>
+            <div class="grid grid-cols-2 gap-3 pt-2 text-xs sm:text-sm">
+              <div class="p-3 rounded bg-white border border-[#C8C8C8]/70"><span class="block text-slate-500 text-[11px] uppercase">${fl.annual}</span><span class="font-bold text-[#073467]">${st.volumeAnnual}</span></div>
+              <div class="p-3 rounded bg-white border border-[#C8C8C8]/70"><span class="block text-slate-500 text-[11px] uppercase">${fl.daily}</span><span class="font-bold text-[#073467]">${st.volumeDaily}</span></div>
+              <div class="p-3 rounded bg-white border border-[#C8C8C8]/70"><span class="block text-slate-500 text-[11px] uppercase">${fl.price}</span><span class="font-bold text-[#144F8B]">${st.priceRef}</span></div>
+              <div class="p-3 rounded bg-white border border-[#C8C8C8]/70"><span class="block text-slate-500 text-[11px] uppercase">${fl.yield}</span><span class="font-bold text-[#073467]">${st.yield}</span></div>
+              <div class="col-span-2 p-3 rounded bg-[#fff7ed] border border-[#FD8A0C]/40"><span class="block text-[#9a4d00] text-[11px] uppercase">${fl.quality}</span><span class="font-bold text-[#073467]">${st.quality}</span></div>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${fl.composition}</p>
+            <div class="grid grid-cols-4 gap-2">
+              ${st.composition.map(c => `<div class="rounded border border-[#C8C8C8] bg-white px-2.5 py-2 text-center"><span class="block text-[11px] font-bold text-slate-500">${c.el}</span><span class="block text-xs font-mono font-bold text-[#073467]">${c.val}</span></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('add-title').textContent = t.feedstock.addTitle;
+      document.getElementById('add-sub').textContent = t.feedstock.addSub;
+      document.getElementById('additions-head').innerHTML = t.feedstock.addHeaders.map(h => `<th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">${h}</th>`).join('');
+      document.getElementById('additions-body').innerHTML = TECH.additions.map((a, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-semibold text-[#073467]"><span class="inline-block w-5 text-xs font-mono text-[#FD8A0C]">${i + 1}.</span>${isId ? a.nameId : a.nameEn}</td>
+          <td class="px-4 py-3 font-mono font-semibold text-[#144F8B] whitespace-nowrap">${isId ? a.annualId : a.annual}</td>
+          <td class="px-4 py-3 font-mono text-slate-700 whitespace-nowrap">${isId ? a.dailyId : a.daily}</td>
+          <td class="px-4 py-3 font-mono text-slate-700 whitespace-nowrap">${isId ? a.priceId : a.price}</td>
+          <td class="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">${a.cas}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.onNozuLanguageChange = () => {
+      window.initNozuLayout('overview');
+      renderHome();
+    };
+    window.initNozuLayout('overview');
+    renderHome();
+  </script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const PI = Math.PI, V3 = THREE.Vector3;
+    const mat = (color, roughness = .55, metalness = .25, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+    const M = { wood: mat(0x9d7b52, .85, .02), strap: mat(0x1e262e, .78, .35), dark: mat(0x3a4756, .6, .4), galv: mat(0xa9b4bd, .45, .7) };
+    const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
+
+    function box(parent, size, pos, material) {
+      const m = new THREE.Mesh(UNIT_BOX, material);
+      m.position.set(...pos); m.scale.set(...size); m.castShadow = true; m.receiveShadow = true;
+      parent.add(m); return m;
+    }
+    function canvasTex(w, h, draw, srgb = true) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+    }
+    function makeIngotGeometry(u = 10, bevel = .003) {
+      const L = .68 * u, Lb = .67 * u, Wt = .08 * u, Wb = .07 * u, H = .038 * u, b = bevel * u;
+      const lerp = (a, c, t) => a + (c - a) * t;
+      const ring = (y, inset = 0) => { const t = y / H; const w = lerp(Wb, Wt, t) / 2 - inset, l = lerp(Lb, L, t) / 2 - inset; return [[-w, y, -l], [w, y, -l], [w, y, l], [-w, y, l]]; };
+      const rings = [ring(0), ring(H - b), ring(H, b)];
+      const tris = []; const quad = (a, bb, c, d) => { tris.push([a, bb, c], [a, c, d]); };
+      quad(...rings[0]);
+      for (let r = 0; r < rings.length - 1; r++) { const A = rings[r], B = rings[r + 1]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(A[i], A[j], B[j], B[i]); } }
+      quad(...rings[rings.length - 1]);
+      const ctr = new V3(0, H / 2, 0); const pos = [], nor = [], uv = []; const s = 1 / (.1 * u);
+      for (const [p0, p1, p2] of tris) {
+        let a = new V3(...p0), bb = new V3(...p1), c = new V3(...p2);
+        const n = new V3().subVectors(bb, a).cross(new V3().subVectors(c, a)).normalize();
+        const cen = a.clone().add(bb).add(c).divideScalar(3);
+        if (n.dot(cen.sub(ctr)) < 0) { const tmp = bb; bb = c; c = tmp; n.negate(); }
+        for (const p of [a, bb, c]) {
+          pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z);
+          const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+          if (ay >= ax && ay >= az) uv.push(p.z * s, p.x * s); else if (ax >= az) uv.push(p.z * s, p.y * s); else uv.push(p.x * s, p.y * s);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.computeBoundingBox(); g.computeBoundingSphere();
+      return g;
+    }
+
+    const host = document.getElementById('ingot-viewer-canvas');
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0c3159);
+    const cam = new THREE.PerspectiveCamera(34, 1, .05, 200);
+    const ren = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ren.shadowMap.enabled = true;
+    ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.1; ren.outputColorSpace = THREE.SRGBColorSpace;
+    host.appendChild(ren.domElement);
+    sc.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture;
+    const orbit = new OrbitControls(cam, ren.domElement); orbit.enableDamping = true; orbit.autoRotate = true; orbit.autoRotateSpeed = .9;
+    orbit.addEventListener('start', () => { orbit.autoRotate = false; });
+
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x29415b, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(-6, 14, 9); key.castShadow = true; sc.add(key);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), mat(0x0b2c4e, .85, .1)); floor.rotation.x = -PI / 2; floor.position.y = -.01; sc.add(floor);
+    const grid = new THREE.GridHelper(40, 40, 0x37658c, 0x244b70); grid.position.y = .002; grid.material.transparent = true; grid.material.opacity = .5; sc.add(grid);
+
+    const brushed = canvasTex(512, 128, (c, w, h) => {
+      c.fillStyle = '#dfe4e9'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { const v = 195 + (Math.random() * 55 | 0); c.strokeStyle = `rgba(${v},${v + 3},${v + 6},.55)`; c.lineWidth = .8; const y = Math.random() * h; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    });
+    const metal = new THREE.MeshStandardMaterial({ color: 0xd7dde3, metalness: .85, roughness: .30, map: brushed, roughnessMap: brushed });
+    const geo = makeIngotGeometry(10, .003);
+
+    const single = new THREE.Group(); sc.add(single);
+    const sMesh = new THREE.Mesh(geo, metal); sMesh.castShadow = true; sMesh.receiveShadow = true; single.add(sMesh);
+    const stampMat = new THREE.MeshStandardMaterial({
+      color: 0xe6ebef, metalness: .8, roughness: .38, transparent: true, polygonOffset: true, polygonOffsetFactor: -2,
+      map: canvasTex(1024, 192, (c, w, h) => { c.font = '900 150px Inter, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(40,48,58,.55)'; c.fillText('A380', w / 2 + 5, h / 2 + 11); c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText('A380', w / 2 - 2, h / 2 + 4); })
+    });
+    const stamp = new THREE.Mesh(new THREE.PlaneGeometry(3.0, .56), stampMat); stamp.rotation.set(-PI / 2, 0, PI / 2); stamp.position.set(0, .381, 0); single.add(stamp);
+
+    const bundle = new THREE.Group(); sc.add(bundle); bundle.visible = false;
+    const u = 10, PL = 1.1 * u, PW = .68 * u, deckY = .1 * u, deckT = .022 * u, H = .038 * u, pitch = .075 * u, layers = 12, perLayer = 14;
+    for (const z of [-.29, 0, .29]) { box(bundle, [PL, .05 * u, .09 * u], [0, .075 * u, z * u], M.wood); for (const x of [-.45, 0, .45]) box(bundle, [.2 * u, .05 * u, .09 * u], [x * u, .025 * u, z * u], M.wood); }
+    for (let i = 0; i < 9; i++) box(bundle, [.095 * u, deckT, PW], [(-.5 + i / 8) * (PL - .1 * u), deckY + deckT / 2, 0], M.wood);
+    const y0 = deckY + deckT;
+    const inst = new THREE.InstancedMesh(geo, metal, layers * perLayer); inst.castShadow = true; inst.receiveShadow = true;
+    const m4 = new THREE.Matrix4(), one = new V3(1, 1, 1), qI = new THREE.Quaternion(), qF = new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), PI);
+    let k = 0;
+    for (let l = 0; l < layers; l++) for (let i = 0; i < perLayer; i++) {
+      const flipped = (i + l) % 2 === 1;
+      m4.compose(new V3((i - (perLayer - 1) / 2) * pitch, y0 + l * H + (flipped ? H : 0), 0), flipped ? qF : qI, one);
+      inst.setMatrixAt(k++, m4);
+    }
+    bundle.add(inst);
+    const yTop = y0 + layers * H, hx = ((perLayer - 1) * pitch + .08 * u) / 2 + .002 * u, t = .004 * u, w = .032 * u, yb = deckY - .003 * u;
+    for (const z of [-.2 * u, .2 * u]) {
+      box(bundle, [2 * hx + 2 * t, t, w], [0, yTop + t / 2, z], M.strap);
+      box(bundle, [2 * hx + 2 * t, t, w], [0, yb, z], M.strap);
+      for (const s of [-1, 1]) box(bundle, [t, yTop - yb, w], [s * (hx + t / 2), (yTop + yb) / 2, z], M.strap);
+    }
+
+    let bundleMode = false;
+    window.updateIngotCaption = () => {
+      const p = PAGE_DATA[window.currentLang].product;
+      document.getElementById('ingot-viewer-name').textContent = bundleMode ? p.bundleName : p.singleName;
+      document.getElementById('ingot-viewer-spec').textContent = bundleMode ? p.bundleSpec : p.singleSpec;
+      document.getElementById('ingot-viewer-weight').textContent = bundleMode ? p.bundleWeight : p.singleWeight;
+    };
+    function setMode(b) {
+      bundleMode = b; single.visible = !b; bundle.visible = b;
+      document.getElementById('ingot-mode-single').classList.toggle('active', !b);
+      document.getElementById('ingot-mode-bundle').classList.toggle('active', b);
+      window.updateIngotCaption();
+      orbit.target.set(0, b ? 2.6 : .2, 0); cam.position.set(b ? 13 : 5.6, b ? 9.5 : 3.6, b ? 14 : 6.6); orbit.update();
+    }
+    document.getElementById('ingot-mode-single').addEventListener('click', () => setMode(false));
+    document.getElementById('ingot-mode-bundle').addEventListener('click', () => setMode(true));
+    function fit() { const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight); ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    setMode(false); fit(); window.addEventListener('resize', fit);
+    (function tick() { requestAnimationFrame(tick); orbit.update(); ren.render(sc, cam); })();
+  </script>
+</body>
+</html>

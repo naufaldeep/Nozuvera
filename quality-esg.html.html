@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quality Control & ESG — PT Nozuvera Alloy Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./site-shared.js"></script>
+  <style>
+    :root { --navy:#073467; --steel:#144F8B; --orange:#FD8A0C; --gray:#C8C8C8; --offwhite:#FEFDFC; }
+    body { background-color: var(--offwhite); color: #10243E; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .comp-bar { display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid #dbe3eb; }
+    .comp-bar span { display:block;height:100%; }
+    .comp-legend { display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px 12px;margin-top:10px; }
+    .comp-legend div { display:flex;align-items:center;gap:6px;font-size:12px;color:#334155; }
+    .comp-legend i { width:9px;height:9px;border-radius:2px;display:block;flex:none; }
+    .comp-legend b { margin-left:auto;font:700 11px ui-monospace,monospace;color:#073467; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#144F8B] selection:text-white">
+  <header id="site-header" class="sticky top-0 z-50 bg-[#FEFDFC]/95 backdrop-blur border-b border-[#C8C8C8]/70"></header>
+
+  <!-- 3-GATE QUALITY CONTROL -->
+  <section id="qc" class="py-16 lg:py-24 border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="max-w-3xl space-y-3">
+        <p id="qc-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]"></p>
+        <h1 id="qc-title" class="text-2xl sm:text-4xl font-bold text-[#073467]"></h1>
+        <p id="qc-sub" class="text-slate-700 leading-relaxed"></p>
+      </div>
+      <div id="qc-gates-grid" class="grid lg:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- ESG, COMPLIANCE & BY-PRODUCTS -->
+  <section id="sustainability" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="max-w-3xl space-y-3">
+        <p id="esg-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]"></p>
+        <h2 id="esg-title" class="text-2xl sm:text-3xl font-bold text-[#073467]"></h2>
+      </div>
+      <div class="grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="esg-label" class="text-base font-bold text-[#073467]"></h3>
+            <span class="text-xs font-medium px-2.5 py-1 rounded bg-slate-100 text-slate-600 border border-[#C8C8C8]">Draft / Editable</span>
+          </div>
+          <div id="esg-list" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+        <div class="lg:col-span-5 space-y-4">
+          <h3 id="comp-label" class="text-base font-bold text-[#073467]"></h3>
+          <div id="compliance-list" class="divide-y divide-[#C8C8C8] rounded-lg border border-[#C8C8C8] bg-[#FEFDFC]"></div>
+        </div>
+      </div>
+      <div id="byproduct-card" class="rounded-xl border border-[#C8C8C8] bg-[#FEFDFC] p-6 sm:p-8"></div>
+    </div>
+  </section>
+
+  <footer id="site-footer" class="bg-[#073467] text-white border-t border-[#144F8B]"></footer>
+
+  <script>
+    const QC_ESG = {
+      en: {
+        qc: {
+          eyebrow: "QUALITY ASSURANCE & METALLURGICAL LAB",
+          title: "Three-Gate Quality Control & Testing Protocol",
+          sub: "Every heat lot undergoes documented inspection from raw scrap receiving and molten furnace tapping through final handheld XRF verification and dimensional bundle certification.",
+          gates: [
+            { step: "GATE 01 · INCOMING FEEDSTOCK", title: "Scrap Receiving, Grading & Yard Audit", imgKey: "qcIncomingPath",
+              desc: "Incoming 6061 and 3004/5182 scrap deliveries are weighed, visually audited at the receiving bay, and segregated to prevent cross-alloy contamination, excess moisture, or non-metallic inclusions before charging.",
+              checks: ["Grade segregation (6061 vs. 3004/5182)", "Moisture & paint/coating inspection", "Ferrous & non-aluminum reject screening"] },
+            { step: "GATE 02 · IN-PROCESS MELT", title: "Furnace Tapping, Melt Sampling & Thermal Control", imgKey: "qcMeltPath",
+              desc: "During tilting rotary furnace (RF-101) tapping and holding/refining (HF-101 / DG-101), operators extract spoon samples for spectrometer analysis, verify pouring temperatures (~730°C), and log bath chemistry prior to casting.",
+              checks: ["Spoon melt sampling & OES/RPT check", "Tapping & casting temperature control", "Master-alloy trim & argon degassing log"] },
+            { step: "GATE 03 · FINAL PRODUCT", title: "Handheld XRF Alloy Verification & Bundle Sign-Off", imgKey: "qcFinalPath",
+              desc: "Strapped A380 pallet bundles undergo pre-dispatch handheld XRF elemental confirmation against ASTM B179 limits, vernier caliper dimensional verification (680 × 80/70 × 38 mm), and tablet-logged Certificate of Analysis (CoA) issuance.",
+              checks: ["Handheld XRF surface alloy verification", "Caliper ingot dimensional tolerance check", "Digital heat-lot CoA & pallet tagging"] }
+          ]
+        },
+        esg: {
+          eyebrow: "SUSTAINABILITY & REGULATORY FRAMEWORK",
+          title: "Environmental Stewardship & Target Compliance Roadmap",
+          esgLabel: "Preliminary Engineering Assumptions (Editable)",
+          esgItems: [
+            { title: "Circular Energy Efficiency", desc: "Secondary aluminum remelting requires substantially lower thermal/electrical energy than primary Bayer-Hall-Héroult smelting, lowering Scope 3 embodied carbon for downstream casters." },
+            { title: "Flue Gas Filtration & Heat Recovery", desc: "Off-gas streams from drying, decoating, and rotary melting pass through cyclone separation (CY-301), heat recovery (HX-301), and baghouse filtration (BF-301) prior to stack discharge (ST-301)." },
+            { title: "Closed-Loop Process Water", desc: "Casting and gas-cooling water is recirculated via Circulating Water System (CWS-301) to minimize freshwater withdrawal." },
+            { title: "Slag & Dross Resource Management", desc: "Furnace slag and skimmings are routed through dedicated crushing/separation recovery (SW-401/SW-402) to reclaim entrapped metallic aluminum before licensed residue disposal." }
+          ],
+          compLabel: "Target Standards & Compliance Roadmap (Planned Implementation)",
+          compItems: [
+            { code: "ASTM B179", name: "Standard Specification for Aluminum Alloys in Ingot Form for Remelting", status: "Target Product Standard" },
+            { code: "ISO 9001", name: "Quality Management System for Foundry & Alloy Production", status: "Planned Certification" },
+            { code: "ISO 14001", name: "Environmental Management System & Stack Emission Control", status: "Planned Certification" },
+            { code: "ISO 45001", name: "Occupational Health & Safety for High-Temperature Smelting", status: "Planned Certification" },
+            { code: "KLHK / PROPER", name: "Indonesian Environmental & Hazardous/Slag Waste (Limbah B3) Compliance", status: "Regulatory Target" }
+          ],
+          byTitle: "By-Product & Flue Gas Characterization",
+          byDesc: "Design Basis characterization of the principal rotary-furnace by-product and the treated stack discharge.",
+          drossTitle: "Rotary Dross / Salt Slag (wt%)", gasTitle: "Stack Flue Gas (vol%)",
+          gasNote: "Stack discharge basis after HX-301, GC-301 and BF-301 treatment"
+        }
+      },
+      id: {
+        qc: {
+          eyebrow: "JAMINAN KUALITAS & LABORATORIUM METALURGI",
+          title: "Protokol Kontrol Kualitas & Pengujian Tiga Tahap",
+          sub: "Setiap lot peleburan melewati inspeksi terdokumentasi mulai dari penerimaan scrap dan pengambilan sampel lelehan hingga verifikasi XRF portabel dan sertifikasi dimensi palet akhir.",
+          gates: [
+            { step: "TAHAP 01 · BAHAN BAKU MASUK", title: "Penerimaan Scrap, Pemilahan & Audit Area", imgKey: "qcIncomingPath",
+              desc: "Pengiriman scrap 6061 dan 3004/5182 ditimbang, diaudit secara visual di area penerimaan, serta dipisahkan untuk mencegah kontaminasi antar-paduan, kadar air berlebih, maupun pengotor non-logam.",
+              checks: ["Pemisahan grade (6061 vs. 3004/5182)", "Inspeksi kadar air & lapisan cat/coating", "Penyaringan besi & material reject non-Al"] },
+            { step: "TAHAP 02 · PROSES PELEBURAN", title: "Tapping Tungku, Pengambilan Sampel & Kontrol Termal", imgKey: "qcMeltPath",
+              desc: "Saat penuangan tilting rotary furnace (RF-101) dan pemurnian (HF-101 / DG-101), operator mengambil sampel sendok untuk analisis spektrometer, memverifikasi suhu tuang (~730°C), dan mencatat komposisi lelehan sebelum pencetakan.",
+              checks: ["Pengambilan sampel lelehan & uji OES/RPT", "Kontrol suhu tapping & pencetakan", "Catatan penyesuaian paduan & degassing argon"] },
+            { step: "TAHAP 03 · PRODUK AKHIR", title: "Verifikasi Paduan XRF Portabel & Sertifikasi Palet", imgKey: "qcFinalPath",
+              desc: "Bundel palet ingot A380 yang telah diikat melewati konfirmasi unsur menggunakan XRF portabel sesuai batas ASTM B179, pemeriksaan dimensi dengan jangka sorong (680 × 80/70 × 38 mm), serta penerbitan Certificate of Analysis (CoA) digital.",
+              checks: ["Verifikasi komposisi paduan XRF portabel", "Pemeriksaan toleransi dimensi jangka sorong", "Penerbitan CoA nomor heat & label palet"] }
+          ]
+        },
+        esg: {
+          eyebrow: "KEBERLANJUTAN & KERANGKA REGULASI",
+          title: "Pengelolaan Lingkungan & Peta Jalan Kepatuhan",
+          esgLabel: "Asumsi Rekayasa Awal (Dapat Diedit)",
+          esgItems: [
+            { title: "Efisiensi Energi Sirkular", desc: "Peleburan ulang aluminium sekunder membutuhkan energi yang jauh lebih rendah dibanding peleburan primer, membantu menurunkan jejak karbon Scope 3 pelanggan." },
+            { title: "Filtrasi Gas Buang & Pemulihan Panas", desc: "Aliran gas buang melewati pemisah siklon (CY-301), unit pemulihan panas (HX-301), dan baghouse filter (BF-301) sebelum dilepas melalui cerobong (ST-301)." },
+            { title: "Sirkulasi Air Tertutup", desc: "Air pendingin pencetakan dan gas buang disirkulasikan kembali melalui Circulating Water System (CWS-301) untuk meminimalkan konsumsi air baku." },
+            { title: "Pengelolaan Slag & Dross", desc: "Slag tungku diproses melalui unit penghancuran dan pemisahan (SW-401/SW-402) untuk memulihkan logam aluminium sebelum pengelolaan residu berizin." }
+          ],
+          compLabel: "Target Standar & Peta Jalan Kepatuhan (Rencana Implementasi)",
+          compItems: [
+            { code: "ASTM B179", name: "Spesifikasi Standar Ingot Paduan Aluminium untuk Peleburan Ulang", status: "Target Standar Produk" },
+            { code: "ISO 9001", name: "Sistem Manajemen Mutu Produksi Paduan & Pengecoran", status: "Rencana Sertifikasi" },
+            { code: "ISO 14001", name: "Sistem Manajemen Lingkungan & Pengendalian Emisi", status: "Rencana Sertifikasi" },
+            { code: "ISO 45001", name: "Keselamatan & Kesehatan Kerja Operasi Peleburan Suhu Tinggi", status: "Rencana Sertifikasi" },
+            { code: "KLHK / PROPER", name: "Kepatuhan Lingkungan Hidup & Pengelolaan Limbah B3 / Slag", status: "Target Regulasi" }
+          ],
+          byTitle: "Karakterisasi Produk Samping & Gas Buang",
+          byDesc: "Karakterisasi Design Basis untuk produk samping utama rotary furnace dan gas buang cerobong yang telah diolah.",
+          drossTitle: "Dross Rotary / Salt Slag (wt%)", gasTitle: "Gas Buang Cerobong (vol%)",
+          gasNote: "Basis lepasan cerobong setelah pengolahan HX-301, GC-301 dan BF-301"
+        }
+      }
+    };
+
+    const BYPRODUCTS = {
+      dross: [{ label: "NaCl", val: 35 }, { label: "Al₂O₃", val: 25 }, { label: "KCl", val: 20 }, { label: "Metallic Al", labelId: "Al Metalik", val: 10 }, { label: "SiO₂", val: 5 }, { label: "MgO", val: 3 }, { label: "Fe₂O₃", val: 2 }],
+      drossCas: "65996-69-2",
+      flueGas: [{ label: "H₂O", val: 63.8 }, { label: "CO₂", val: 34.5 }, { label: "O₂", val: 1.0 }, { label: "N₂", val: 0.7 }],
+      flueTemp: "180°C"
+    };
+
+    function renderPage() {
+      const lang = window.currentLang;
+      const isId = lang === 'id';
+      const t = QC_ESG[lang];
+
+      document.getElementById('qc-eyebrow').textContent = t.qc.eyebrow;
+      document.getElementById('qc-title').textContent = t.qc.title;
+      document.getElementById('qc-sub').textContent = t.qc.sub;
+      document.getElementById('qc-gates-grid').innerHTML = t.qc.gates.map(g => `
+        <article class="rounded-xl border border-[#C8C8C8] bg-white overflow-hidden flex flex-col justify-between shadow-sm hover:border-[#144F8B] transition-colors">
+          <div>
+            <div class="aspect-[16/10] w-full bg-[#073467]/5 overflow-hidden border-b border-[#C8C8C8]/70">
+              <img src="${window.NOZ_SITE.assets[g.imgKey]}" alt="${g.title}" class="w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-6 space-y-3">
+              <span class="inline-block px-2.5 py-1 rounded text-[10px] font-mono font-bold tracking-wider bg-[#073467] text-white">${g.step}</span>
+              <h3 class="text-lg font-bold text-[#073467] leading-snug">${g.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${g.desc}</p>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-3 border-t border-[#C8C8C8]/50 bg-[#FEFDFC]">
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              ${g.checks.map(chk => `<li class="flex items-start gap-2"><span class="text-[#FD8A0C] font-bold">✓</span><span>${chk}</span></li>`).join('')}
+            </ul>
+          </div>
+        </article>
+      `).join('');
+
+      document.getElementById('esg-eyebrow').textContent = t.esg.eyebrow;
+      document.getElementById('esg-title').textContent = t.esg.title;
+      document.getElementById('esg-label').textContent = t.esg.esgLabel;
+      document.getElementById('esg-list').innerHTML = t.esg.esgItems.map(item => `
+        <div class="rounded-lg border border-[#C8C8C8] bg-[#FEFDFC] p-5 space-y-1.5">
+          <h4 class="text-sm font-bold text-[#073467]">${item.title}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('comp-label').textContent = t.esg.compLabel;
+      document.getElementById('compliance-list').innerHTML = t.esg.compItems.map(c => `
+        <div class="p-4 flex items-start justify-between gap-4">
+          <div><span class="text-xs font-mono font-bold text-[#144F8B]">${c.code}</span><p class="text-sm font-semibold text-[#073467]">${c.name}</p></div>
+          <span class="shrink-0 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#073467]/5 text-[#073467] border border-[#C8C8C8]">${c.status}</span>
+        </div>
+      `).join('');
+
+      const palette = ['#073467', '#144F8B', '#4d83b2', '#FD8A0C', '#f5b25c', '#8b9aa8', '#C8C8C8'];
+      const compBlock = (title, rows, extra) => `
+        <div class="rounded-lg border border-[#C8C8C8] bg-white p-5">
+          <div class="flex items-center justify-between gap-3 mb-3"><h4 class="text-sm font-bold text-[#073467]">${title}</h4>${extra}</div>
+          <div class="comp-bar">${rows.map((r, i) => `<span style="width:${r.val}%;background:${palette[i % palette.length]}"></span>`).join('')}</div>
+          <div class="comp-legend">${rows.map((r, i) => `<div><i style="background:${palette[i % palette.length]}"></i>${isId && r.labelId ? r.labelId : r.label}<b>${String(r.val).replace('.', isId ? ',' : '.')}%</b></div>`).join('')}</div>
+        </div>`;
+
+      document.getElementById('byproduct-card').innerHTML = `
+        <div class="flex items-center gap-2.5 mb-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#FD8A0C]"></span><h3 class="text-lg font-bold text-[#073467]">${t.esg.byTitle}</h3></div>
+        <p class="text-sm text-slate-600 mb-5">${t.esg.byDesc}</p>
+        <div class="grid lg:grid-cols-2 gap-5">
+          ${compBlock(t.esg.drossTitle, BYPRODUCTS.dross, `<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-[#C8C8C8]">CAS ${BYPRODUCTS.drossCas}</span>`)}
+          ${compBlock(t.esg.gasTitle, BYPRODUCTS.flueGas, `<span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-[#fff4e6] text-[#9a4d00]">${BYPRODUCTS.flueTemp}</span>`)}
+        </div>
+        <p class="text-[11px] text-slate-500 mt-3">${t.esg.gasNote}</p>`;
+    }
+
+    window.onNozuLanguageChange = () => { window.initNozuLayout('qcEsg'); renderPage(); };
+    window.initNozuLayout('qcEsg');
+    renderPage();
+  </script>
+</body>
+</html>

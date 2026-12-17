@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Operations Digital Twin — PT Nozuvera Alloy Nusantara</title>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script src="./site-shared.js"></script>
+  <style>
+    :root { --navy:#073467; --steel:#144F8B; --orange:#FD8A0C; --gray:#C8C8C8; --offwhite:#FEFDFC; }
+    body { background-color: var(--offwhite); color: #10243E; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-active { border-bottom: 3px solid var(--orange); color: var(--navy); font-weight: 600; }
+    .process-viz-shell { overflow: hidden; border: 1px solid var(--gray); border-radius: 16px; background: #0b1c32; box-shadow: 0 18px 50px rgba(7,52,103,.13); }
+    .process-viz-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; background:#073467; color:#fefdfc; border-bottom:1px solid rgba(255,255,255,.16); }
+    .viz-brand { display:flex; align-items:center; gap:10px; min-width:150px; }
+    .viz-brand-mark { width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(253,138,12,.16);color:#FD8A0C;font-weight:900;font-size:14px;border:1px solid rgba(253,138,12,.5); }
+    .viz-brand-title { font-size:10px;letter-spacing:.16em;font-weight:800;line-height:1.2; }
+    .viz-brand-sub { color:rgba(255,255,255,.58);font-size:9px;letter-spacing:.08em;margin-top:3px; }
+    .viz-toolbar-actions { display:flex;flex-wrap:wrap;align-items:center;gap:8px; }
+    .viz-stage-chip { padding:7px 10px;border:1px solid rgba(255,255,255,.25);border-radius:7px;font:700 10px ui-monospace,monospace;letter-spacing:.08em;color:#fff; }
+    .viz-action-btn { display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.22);color:#fff;font-size:10px;font-weight:700;background:rgba(255,255,255,.07);transition:.2s ease;cursor:pointer; }
+    .viz-action-btn:hover { background:rgba(255,255,255,.16); }
+    .viz-action-btn[aria-pressed="true"].tour-btn { background:#FD8A0C;border-color:#FD8A0C; }
+    .viz-action-btn.tour-btn { border-color:rgba(253,138,12,.7); }
+    #twin-viewport { position:relative;width:100%;height:clamp(560px,68vw,720px);min-height:560px;overflow:hidden;background:#F0F4F8;isolation:isolate; }
+    #twin-canvas-mount { position:absolute;inset:0; }
+    #twin-canvas-mount canvas { display:block;width:100%;height:100%;outline:none; }
+    .twin-topline { position:absolute;z-index:3;top:15px;right:16px;display:flex;gap:7px;align-items:center;pointer-events:none; }
+    .twin-topline span { padding:6px 9px;border-radius:6px;background:rgba(7,52,103,.88);color:#fff;font:700 9px ui-monospace,monospace;letter-spacing:.08em;box-shadow:0 4px 12px #07346722; }
+    .twin-topline .live-dot { color:#FD8A0C; }
+    .telemetry-card { position:absolute;z-index:5;left:14px;top:14px;width:min(365px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;border:1px solid rgba(255,255,255,.9);border-radius:12px;background:rgba(254,253,252,.93);backdrop-filter:blur(16px);box-shadow:0 14px 38px rgba(7,52,103,.18);color:#10243E;scrollbar-width:thin;scrollbar-color:#9eb1c5 transparent; }
+    .telemetry-head { position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:14px 15px 11px;background:rgba(254,253,252,.96);border-bottom:1px solid #dbe3eb; }
+    .telemetry-eyebrow { color:#144F8B;font:800 9px ui-monospace,monospace;letter-spacing:.14em; }
+    .telemetry-title { color:#073467;font-size:15px;font-weight:800;line-height:1.25;margin-top:4px; }
+    .telemetry-stage { color:#FD8A0C;font:800 11px ui-monospace,monospace; }
+    .telemetry-body { padding:12px 15px 14px; }
+    .telemetry-section { margin-bottom:12px; }
+    .telemetry-section-title { display:flex;align-items:center;gap:7px;color:#144F8B;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px; }
+    .telemetry-section-title:before { content:"";width:15px;height:2px;background:#FD8A0C;display:block; }
+    .telemetry-list { display:grid;gap:5px; }
+    .telemetry-row { display:flex;justify-content:space-between;gap:12px;padding:5px 7px;border-radius:5px;background:#f2f6fa;font-size:10px;line-height:1.35; }
+    .telemetry-row span:first-child { color:#53667b;min-width:0; }
+    .telemetry-row strong { color:#073467;text-align:right;white-space:nowrap;font:800 10px ui-monospace,monospace; }
+    .telemetry-note { margin-top:10px;padding:8px 9px;border-left:2px solid #FD8A0C;background:#fff7ed;color:#79501f;font-size:9px;line-height:1.45; }
+    .telemetry-source { display:flex;align-items:center;gap:7px;margin-bottom:10px;padding:6px 8px;border-radius:6px;font:800 9px ui-monospace,monospace;letter-spacing:.08em; }
+    .telemetry-source i { width:7px;height:7px;border-radius:50%;display:block; }
+    .telemetry-source.live { background:#e8f6ef;color:#17643f; } .telemetry-source.live i { background:#22a06b; }
+    .telemetry-source.fallback { background:#eef3f8;color:#144F8B; } .telemetry-source.fallback i { background:#9eb1c5; }
+    .telemetry-temp { background:#fff4e6 !important; } .telemetry-temp strong { color:#b85d00 !important; }
+    .twin-legend { position:absolute;z-index:3;right:14px;bottom:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:310px;pointer-events:none; }
+    .twin-legend span { display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #d6e0e9;border-radius:6px;background:rgba(254,253,252,.88);color:#43566b;font-size:9px;font-weight:700;backdrop-filter:blur(8px); }
+    .legend-dot { width:7px;height:7px;border-radius:50%;display:inline-block; }
+    .twin-help { position:absolute;z-index:3;left:50%;bottom:15px;transform:translateX(-50%);padding:7px 10px;border:1px solid rgba(20,79,139,.16);border-radius:6px;background:rgba(254,253,252,.82);color:#53667b;font-size:9px;white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px); }
+    .zone-pills-bar { position:absolute;z-index:5;left:50%;bottom:44px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:calc(100% - 28px);padding:5px;border-radius:10px;background:rgba(7,52,103,.88);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 24px rgba(7,52,103,.25); }
+    .zone-pill { padding:5px 9px;border-radius:6px;font:700 9.5px Inter,system-ui,sans-serif;color:rgba(255,255,255,.84);background:transparent;border:1px solid transparent;white-space:nowrap;cursor:pointer;transition:.16s ease; }
+    .zone-pill:hover { color:#fff;background:rgba(255,255,255,.12); }
+    .zone-pill.active { background:#FD8A0C;color:#fff;border-color:#ffb35c;box-shadow:0 2px 8px rgba(253,138,12,.35); }
+    #twin-tooltip { position:absolute;z-index:6;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .12s ease;padding:7px 10px;border-radius:7px;background:rgba(7,52,103,.94);color:#fff;box-shadow:0 8px 22px rgba(7,52,103,.25);max-width:220px; }
+    #twin-tooltip.show { opacity:1; }
+    #twin-tooltip b { display:block;font:800 11px ui-monospace,monospace;color:#FD8A0C;letter-spacing:.04em; }
+    #twin-tooltip span { display:block;font-size:10px;margin-top:2px;color:rgba(255,255,255,.88); }
+    #tour-bar { position:absolute;z-index:6;left:50%;top:14px;transform:translateX(-50%);width:min(760px,calc(100% - 420px));min-width:300px;padding:9px 10px 8px;border-radius:10px;background:rgba(254,253,252,.95);border:1px solid #dbe3eb;box-shadow:0 12px 30px rgba(7,52,103,.16);backdrop-filter:blur(10px); }
+    .tour-head { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px; }
+    .tour-head strong { font:800 9px ui-monospace,monospace;letter-spacing:.14em;color:#144F8B; }
+    .tour-head button { font-size:10px;font-weight:700;color:#073467;padding:3px 7px;border-radius:5px;border:1px solid #c8d2dc;background:#fff; }
+    #tour-relock { background:#FD8A0C !important;color:#fff !important;border-color:#FD8A0C !important; }
+    #tour-steps { display:flex;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px; }
+    .tour-step { white-space:nowrap;font-size:9.5px;font-weight:700;padding:4px 7px;border-radius:5px;color:#607287;background:#f2f6fa;border:1px solid transparent; }
+    .tour-step.done { color:#144F8B;background:#e6eef7; } .tour-step.current { color:#fff;background:#073467;border-color:#073467; }
+    .tour-arrow { color:#b5c3d1;font-size:10px; }
+    .tour-progress { height:4px;border-radius:4px;background:#e6edf4;overflow:hidden; }
+    #tour-progress-fill { height:100%;width:0;background:linear-gradient(90deg,#FD8A0C,#ffb35c);transition:width .15s linear; }
+    .viz-bottom-bar { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 15px;background:#f8fafc;border-top:1px solid #dbe3eb;color:#52647a;font-size:10px; }
+    .viz-bottom-status { display:flex;align-items:center;gap:7px; }
+    .viz-bottom-status i { width:7px;height:7px;border-radius:50%;background:#22a06b;display:block; }
+    .viz-hidden { display:none !important; }
+    .eq-card { cursor:pointer;transition:border-color .15s ease, box-shadow .15s ease, transform .15s ease;position:relative; }
+    .eq-card:hover { border-color:#144F8B;transform:translateY(-1px); }
+    .eq-card.active-3d { border:2px solid #FD8A0C !important;box-shadow:0 0 0 3px rgba(253,138,12,.16);background:#fffaf3 !important; }
+    .eq-badge { position:absolute;top:8px;right:8px;font:800 8.5px ui-monospace,monospace;letter-spacing:.08em;padding:3px 6px;border-radius:4px;background:#FD8A0C;color:#fff; }
+    @media (max-width: 760px) {
+      #twin-viewport { height:690px;min-height:620px; }
+      .telemetry-card { width:min(330px,calc(100% - 20px));left:10px;top:10px;max-height:47%; }
+      .twin-topline { top:auto;right:10px;bottom:90px; }
+      .twin-legend { right:10px;bottom:10px;max-width:185px; }
+      .zone-pills-bar { bottom:102px;gap:3px;padding:4px; }
+      .zone-pill { padding:4px 6px;font-size:8.5px; }
+      .twin-help { display:none; }
+      #tour-bar { width:calc(100% - 20px);top:auto;bottom:120px;min-width:0; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#144F8B] selection:text-white">
+  <header id="site-header" class="sticky top-0 z-50 bg-[#FEFDFC]/95 backdrop-blur border-b border-[#C8C8C8]/70"></header>
+
+  <section id="process" class="py-12 lg:py-16 border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="max-w-3xl space-y-2">
+          <p id="proc-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]">OPERATIONS · 1:1 DIGITAL TWIN</p>
+          <h1 id="proc-title" class="text-2xl sm:text-4xl font-bold text-[#073467]">End-to-End Secondary Smelting & Refining Process</h1>
+          <p id="proc-sub" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+        </div>
+        <a href="./pfd.html" id="btn-open-pfd" class="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded font-semibold text-sm bg-[#073467] text-white hover:bg-[#144F8B] transition-colors shadow-sm">
+          <span>PFD-A380-001 Blueprint ↗</span>
+        </a>
+      </div>
+
+      <!-- 3D Digital Twin Shell -->
+      <div id="pfd-diagram-slot" class="process-viz-shell">
+        <div class="process-viz-toolbar">
+          <div class="viz-brand">
+            <div class="viz-brand-mark">N</div>
+            <div>
+              <div class="viz-brand-title">NOZUVERA 3D PLANT DIGITAL TWIN</div>
+              <div class="viz-brand-sub">45,000 MT/YR · KIIC KARAWANG, ID · 1 UNIT = 1 M</div>
+            </div>
+          </div>
+          <div class="viz-toolbar-actions">
+            <span id="viz-current-stage" class="viz-stage-chip">STAGE 01</span>
+            <button id="tour-toggle" type="button" class="viz-action-btn tour-btn" aria-pressed="false">
+              <span data-icon>▶</span><span data-label>Follow Batch</span>
+            </button>
+            <button id="toggle-roofs" type="button" class="viz-action-btn" aria-pressed="false">
+              <span>⌂</span><span data-label>Show roofs</span>
+            </button>
+            <button id="toggle-telemetry" type="button" class="viz-action-btn" aria-pressed="true">
+              <span>▤</span><span data-viz-i18n="telemetry">Telemetry</span>
+            </button>
+            <button id="reset-twin-camera" type="button" class="viz-action-btn">
+              <span>↺</span><span data-viz-i18n="reset">Reset view</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="twin-viewport">
+          <div id="twin-canvas-mount" aria-label="Interactive 3D process plant model"></div>
+          <div class="twin-topline">
+            <span class="live-dot">● LIVE SIMULATION</span>
+            <span>ORBIT · PAN · ZOOM</span>
+          </div>
+          <aside id="twin-telemetry" class="telemetry-card" aria-live="polite">
+            <div class="telemetry-head">
+              <div>
+                <div class="telemetry-eyebrow" id="telemetry-eyebrow">ENGINEERING TELEMETRY</div>
+                <div class="telemetry-title" id="telemetry-title">Feedstock Intake & Sorting</div>
+              </div>
+              <div class="telemetry-stage" id="telemetry-stage-number">01 / 05</div>
+            </div>
+            <div class="telemetry-body" id="telemetry-body"></div>
+          </aside>
+          <div class="twin-legend">
+            <span><i class="legend-dot" style="background:#FD8A0C"></i><span data-viz-i18n="legendMolten">Molten metal</span></span>
+            <span><i class="legend-dot" style="background:#8b9aa8"></i><span data-viz-i18n="legendScrap">Scrap / ingot</span></span>
+            <span><i class="legend-dot" style="background:#3b82b8"></i><span data-viz-i18n="legendWater">Cooling water</span></span>
+            <span><i class="legend-dot" style="background:#a8b6c5"></i><span data-viz-i18n="legendGas">Off-gas</span></span>
+          </div>
+          <div id="zone-pills-bar" class="zone-pills-bar" role="group" aria-label="Plant zones quick fly-in">
+            <button type="button" class="zone-pill active" data-zone="overview">Exterior Overview</button>
+            <button type="button" class="zone-pill" data-zone="scrap">1. Left Scrap Warehouse</button>
+            <button type="button" class="zone-pill" data-zone="central">2. Central Process Hall</button>
+            <button type="button" class="zone-pill" data-zone="warehouse">3. Blue Finished Goods Warehouse</button>
+            <button type="button" class="zone-pill" data-zone="offgas">4. Off-Gas &amp; Utilities</button>
+            <button type="button" class="zone-pill" data-zone="slag">5. Rear Slag &amp; Waste</button>
+          </div>
+          <div class="twin-help" data-viz-i18n="help3d">Click a machine for an X-ray cutaway · Click a building to fly inside · Drag to orbit · Scroll to zoom</div>
+          <div id="twin-tooltip" role="tooltip"></div>
+          <div id="tour-bar" class="viz-hidden" aria-live="polite">
+            <div class="tour-head">
+              <strong>▶ FOLLOW-A-BATCH · GATE → INSIDE EVERY MACHINE → DISPATCH</strong>
+              <div class="flex items-center gap-1.5">
+                <button id="tour-relock" type="button" class="viz-hidden">Re-lock camera</button>
+                <button id="tour-close" type="button" aria-label="Close tour">✕</button>
+              </div>
+            </div>
+            <div id="tour-steps"></div>
+            <div class="tour-progress"><div id="tour-progress-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="viz-bottom-bar">
+          <div class="viz-bottom-status"><i></i><span id="viz-bottom-status-text">All five process stages online · Route-based collision-free logistics active</span></div>
+          <span id="viz-csv-status" data-state="loading" class="font-mono text-[9px] tracking-wide">Connecting to WEB_TELEMETRY CSV…</span>
+          <div class="font-mono text-[9px] font-bold text-[#144F8B]">DESIGN BASIS · A380 SECONDARY ALLOY · 45,000 MT/YR</div>
+        </div>
+      </div>
+
+      <!-- Stage Tabs & Equipment Cards -->
+      <div class="bg-white rounded-lg border border-[#C8C8C8] overflow-hidden">
+        <div id="process-tabs" class="flex overflow-x-auto border-b border-[#C8C8C8] bg-[#FEFDFC]"></div>
+        <div id="process-stage-panel" class="p-6 sm:p-8"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="site-footer" class="bg-[#073467] text-white border-t border-[#144F8B]"></footer>
+
+  <script>
+    const STAGE_COPY = {
+      en: {
+        eyebrow: "OPERATIONS · 1:1 DIGITAL TWIN",
+        title: "End-to-End Secondary Smelting & Refining Process",
+        sub: "Interactive 1:1 scale digital twin of our KIIC Karawang facility. Click any machine for an internal X-ray cutaway, click a building to fly inside, or launch the Follow-a-Batch tour.",
+        btnPfd: "View PFD-A380-001 Blueprint ↗",
+        activeBadge: "ACTIVE IN 3D",
+        cardHint: "Click any equipment card to locate and X-ray it in the 3D digital twin.",
+        stages: [
+          { step: "01", name: "Feedstock Intake & Sorting", summary: "Separate handling lines for High-Grade (6061) and Low-Grade (3004/5182) aluminum scrap to remove ferrous and non-conforming rejects.",
+            equipment: [{ tag: "F-101 / F-102", name: "High & Low Grade Feed Hoppers" }, { tag: "VF-101 / VF-102", name: "Vibrating Feeders" }, { tag: "SORT-101 / SORT-102", name: "High & Low Grade Sorting Units" }, { tag: "BC-101 – BC-104", name: "Sorted & Outlet Belt Conveyors" }] },
+          { step: "02", name: "Thermal Pre-Treatment & Blending", summary: "Moisture removal on 6061 scrap and thermal paint/coating stripping on 3004/5182 scrap before batch blending.",
+            equipment: [{ tag: "DR-101", name: "Rotary Dryer (with HAG-101 Hot Air Generator & ID-101 Fan)" }, { tag: "DC-101", name: "Thermal Decoating Unit" }, { tag: "BL-101", name: "Charge Blending Hopper" }, { tag: "CH-101", name: "Furnace Charging Machine" }] },
+          { step: "03", name: "Melting, Alloying & Refining", summary: "Oxy-fuel rotary melting under protective flux cover, followed by composition adjustment, argon degassing, and ceramic filtration.",
+            equipment: [{ tag: "RF-101", name: "Tilting Rotary Furnace (NG-101, O2-101, FX-101 Flux Dosing)" }, { tag: "HF-101", name: "Holding/Refining Furnace (Al-Si, Al-Cu, P1020 Hoppers)" }, { tag: "DG-101", name: "Rotary Degasser (AR-101 Argon Supply)" }, { tag: "FF-101", name: "Ceramic Foam Filter" }] },
+          { step: "04", name: "Ingot Casting & Stacking", summary: "Continuous casting into 5 kg trapezoidal molds, water-assisted cooling, and automated interlocking pallet stacking.",
+            equipment: [{ tag: "CS-101", name: "Ingot Casting Machine" }, { tag: "IC-101", name: "Ingot Cooling & Transfer Conveyor" }, { tag: "CW-101", name: "Ingot Handling / Stacking & Cooling Water Unit" }] },
+          { step: "05", name: "Off-Gas, Water & Slag Recovery", summary: "Multi-stage flue gas cleaning with heat recovery, closed-loop cooling water circulation, and metallic aluminum recovery from slag.",
+            equipment: [{ tag: "CY-301 / HX-301", name: "Cyclone Separator & Heat Recovery Unit" }, { tag: "BF-301 / ST-301", name: "Bag Filter Dust Collector & Off-Gas Stack" }, { tag: "CWS-301", name: "Circulating Cooling Water System" }, { tag: "SW-401 / SW-402", name: "Slag Recovery & Solid Waste Storage System" }] }
+        ]
+      },
+      id: {
+        eyebrow: "OPERASI · KEMBARAN DIGITAL 1:1",
+        title: "Alur Proses Peleburan & Pemurnian Sekunder",
+        sub: "Kembaran digital skala 1:1 fasilitas KIIC Karawang. Klik mesin untuk tampilan potong X-ray internal, klik bangunan untuk terbang masuk, atau jalankan tur Ikuti Batch.",
+        btnPfd: "Lihat Cetak Biru PFD-A380-001 ↗",
+        activeBadge: "AKTIF DI 3D",
+        cardHint: "Klik kartu peralatan untuk menemukannya dan membuka tampilan X-ray di digital twin 3D.",
+        stages: [
+          { step: "01", name: "Penerimaan & Penyortiran Scrap", summary: "Jalur penanganan terpisah untuk scrap High-Grade (6061) dan Low-Grade (3004/5182) untuk memisahkan pengotor besi dan material reject.",
+            equipment: [{ tag: "F-101 / F-102", name: "Hopper Umpan High & Low Grade" }, { tag: "VF-101 / VF-102", name: "Vibrating Feeder" }, { tag: "SORT-101 / SORT-102", name: "Unit Penyortiran High & Low Grade" }, { tag: "BC-101 – BC-104", name: "Konveyor Sabuk Material Terpilah" }] },
+          { step: "02", name: "Pra-Perlakuan Termal & Blending", summary: "Pengeringan kadar air pada scrap 6061 dan penghilangan lapisan cat/coating pada scrap 3004/5182 sebelum pencampuran muatan.",
+            equipment: [{ tag: "DR-101", name: "Rotary Dryer (dengan HAG-101 & ID-101)" }, { tag: "DC-101", name: "Unit Decoating Termal" }, { tag: "BL-101", name: "Hopper Pencampur Muatan (Blending)" }, { tag: "CH-101", name: "Mesin Pengumpan Tungku (Charging Machine)" }] },
+          { step: "03", name: "Peleburan, Pemaduan & Pemurnian", summary: "Peleburan rotary oxy-fuel dengan fluks pelindung, dilanjutkan penyesuaian komposisi di holding furnace, degassing argon, dan filtrasi keramik.",
+            equipment: [{ tag: "RF-101", name: "Tilting Rotary Furnace (NG-101, O2-101, FX-101)" }, { tag: "HF-101", name: "Holding/Refining Furnace (Hopper Al-Si, Al-Cu, P1020)" }, { tag: "DG-101", name: "Rotary Degasser (Suplai Argon AR-101)" }, { tag: "FF-101", name: "Filter Keramik (Ceramic Foam Filter)" }] },
+          { step: "04", name: "Pencetakan & Penumpukan Ingot", summary: "Pencetakan kontinu ke cetakan trapesium ~5 kg, pendinginan konveyor, dan penumpukan palet interlocking otomatis.",
+            equipment: [{ tag: "CS-101", name: "Mesin Pencetak Ingot (Ingot Casting Machine)" }, { tag: "IC-101", name: "Konveyor Pendingin & Transfer Ingot" }, { tag: "CW-101", name: "Unit Penanganan / Penumpukan & Air Pendingin" }] },
+          { step: "05", name: "Pengolahan Gas Buang, Air & Slag", summary: "Pembersihan gas buang bertingkat dengan pemulihan panas, sirkulasi air tertutup, dan pemulihan logam aluminium dari slag.",
+            equipment: [{ tag: "CY-301 / HX-301", name: "Cyclone Separator & Unit Pemulihan Panas" }, { tag: "BF-301 / ST-301", name: "Bag Filter Pengumpul Debu & Cerobong Gas Buang" }, { tag: "CWS-301", name: "Sistem Sirkulasi Air Pendingin Tertutup" }, { tag: "SW-401 / SW-402", name: "Sistem Pemulihan Slag & Penyimpanan Limbah Padat" }] }
+        ]
+      }
+    };
+
+    let activeStageIdx = 0, activeEquipmentTag = null;
+    const TAG_ALIASES = { 'AD-101':'HF-101', 'AD-102':'HF-101', 'AD-103':'HF-101', 'LA-101':'RF-101', 'LA-102':'HF-101', 'LA-103':'DG-101', 'GC-301':'BF-301', 'REJECT':'SORT-101', 'PALLET':'CW-101', 'TRUCK':'CW-101', 'FORKLIFT':'CW-101' };
+    function cardTags(eq) {
+      const src = `${eq.tag} ${eq.name}`; const out = [];
+      const range = src.match(/([A-Z]+)-(\d{3})\s*[–-]\s*\1-(\d{3})/);
+      if (range) for (let n = +range[2]; n <= +range[3]; n++) out.push(`${range[1]}-${n}`);
+      (src.match(/\b[A-Z]{1,4}[0-9]?-\d{3}\b/g) || []).forEach(t => { if (!out.includes(t)) out.push(t); });
+      return out;
+    }
+    const resolveCardTag = tag => TAG_ALIASES[tag] || tag;
+
+    function renderStageCards() {
+      const lang = window.currentLang;
+      const pt = STAGE_COPY[lang];
+      document.getElementById('proc-eyebrow').textContent = pt.eyebrow;
+      document.getElementById('proc-title').textContent = pt.title;
+      document.getElementById('proc-sub').textContent = pt.sub;
+      document.getElementById('btn-open-pfd').querySelector('span').textContent = pt.btnPfd;
+
+      const stages = pt.stages;
+      document.getElementById('process-tabs').innerHTML = stages.map((st, idx) => `
+        <button type="button" onclick="selectStage(${idx})" class="px-5 py-4 text-left text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${idx === activeStageIdx ? 'tab-active bg-white' : 'text-slate-600 hover:text-[#073467]'}">
+          <span class="font-mono text-xs mr-1.5 ${idx === activeStageIdx ? 'text-[#FD8A0C]' : 'text-slate-400'}">${st.step}</span>${st.name}
+        </button>
+      `).join('');
+
+      const active = stages[activeStageIdx];
+      const activeIdx = activeEquipmentTag ? active.equipment.findIndex(eq => cardTags(eq).includes(resolveCardTag(activeEquipmentTag))) : -1;
+      document.getElementById('process-stage-panel').innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-2">
+            <span class="text-xs font-mono font-bold text-[#144F8B]">STAGE ${active.step}</span>
+            <h3 class="text-xl font-bold text-[#073467]">${active.name}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">${active.summary}</p>
+            <p class="text-[11px] text-[#144F8B] font-medium pt-1">◎ ${pt.cardHint}</p>
+          </div>
+          <div class="lg:col-span-7 grid sm:grid-cols-2 gap-3">
+            ${active.equipment.map((eq, i) => `
+              <div role="button" tabindex="0" onclick="focusEquipmentFromCard(${i})" class="eq-card rounded border border-[#C8C8C8] bg-[#FEFDFC] p-3.5 ${i === activeIdx ? 'active-3d' : ''}">
+                ${i === activeIdx ? `<span class="eq-badge">${pt.activeBadge}</span>` : ''}
+                <span class="inline-block font-mono text-xs font-bold text-[#073467] bg-[#073467]/5 px-2 py-0.5 rounded mb-1">${eq.tag}</span>
+                <p class="text-xs sm:text-sm font-medium text-slate-700">${eq.name}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.nozSetActiveEquipment = (tag, stage) => {
+      activeEquipmentTag = tag;
+      if (typeof stage === 'number' && stage >= 0) activeStageIdx = stage;
+      renderStageCards();
+    };
+    window.focusEquipmentFromCard = function(i) {
+      const eq = STAGE_COPY[window.currentLang].stages[activeStageIdx].equipment[i];
+      const tags = cardTags(eq); const twin = window.NozuveraTwin;
+      const tag = (twin && tags.find(t => twin.hasTag(t))) || tags[0];
+      activeEquipmentTag = tag; renderStageCards();
+      if (twin) {
+        twin.selectTag(tag, { focus: true, silent: true });
+        document.getElementById('pfd-diagram-slot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    window.selectStage = function(idx, fromEquipment = false) {
+      activeStageIdx = Math.max(0, Math.min(4, idx));
+      if (!fromEquipment) activeEquipmentTag = null;
+      renderStageCards();
+      if (window.NozuveraTwin && !fromEquipment) {
+        window.NozuveraTwin.clearSelection();
+        window.NozuveraTwin.selectStage(activeStageIdx);
+      }
+    };
+
+    window.onNozuLanguageChange = () => {
+      window.initNozuLayout('twin');
+      renderStageCards();
+      if (window.NozuveraTwin) window.NozuveraTwin.updateLanguage();
+    };
+    window.initNozuLayout('twin');
+    renderStageCards();
+  </script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "[https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js](https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js)",
+      "three/addons/": "[https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/](https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/)"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const CFG = window.NOZ_SITE || {};
+    const PI = Math.PI, V3 = THREE.Vector3;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const VIZ_COPY = {
+      en: {
+        telemetry:'Telemetry', reset:'Reset view', roofsShow:'Show roofs', roofsHide:'Cutaway',
+        followBatch:'Follow Batch', stopTour:'Stop tour', relock:'Re-lock camera',
+        legendMolten:'Molten metal', legendScrap:'Scrap / ingot', legendWater:'Cooling water', legendGas:'Off-gas',
+        help3d:'Click a machine for an X-ray cutaway · Click a building to fly inside · Drag to orbit · Scroll to zoom',
+        status:'All five process stages online · Route-based collision-free logistics active',
+        csvLive:'LIVE · WEB_TELEMETRY CSV', csvLoading:'Connecting to WEB_TELEMETRY CSV…', csvFallback:'DESIGN BASIS · OFFLINE FALLBACK',
+        csvStatusLive:n=>`MB/EB synced from Google Sheets WEB_TELEMETRY · ${n} rows`,
+        csvStatusFallback:'WEB_TELEMETRY unreachable · showing built-in Design Basis values',
+        telemetryTitle:'ENGINEERING TELEMETRY', inputs:'INPUTS', outputs:'OUTPUTS', energy:'ENERGY & UTILITIES',
+        stage:'STAGE', equipment:'SELECTED EQUIPMENT', temp:'Operating temperature',
+        zones:['01 · FEEDSTOCK & SORTING','02 · PRE-TREATMENT & BLENDING','03 · MELTING & REFINING','04 · CASTING & DISPATCH','05 · OFF-GAS & UTILITIES'],
+        zonePills:['Exterior Overview','1. Left Scrap Warehouse','2. Central Process Hall','3. Blue Finished Goods Warehouse','4. Off-Gas & Utilities','5. Rear Slag & Waste'],
+        tourSteps:['Scrap truck · gate','Unloading · scrap bunker','Wheel loader → F-101','F-101 feed hopper','Inside SORT-101','Inside DR-101 dryer','BL-101 blending','Inside RF-101 furnace','Inside HF-101 · alloying','Inside DG-101 degasser','FF-101 ceramic filter','CS-101 casting','IC-101 spray tunnel','CW-101 stacker','Forklift → blue warehouse','Blue warehouse dock','Truck dispatch'],
+        stages:[
+          {name:'Feedstock Intake & Sorting',inputs:[['High-Grade 6061 Scrap','22,000 t/yr · 2.78 t/h'],['Low-Grade 3004/5182 Scrap','18,500 t/yr · 2.34 t/h']],outputs:[['Sorted 6061','20,900 t/yr'],['Sorted Low-Grade','14,800 t/yr'],['Non-Al Rejects → Solid Waste','4,800 t/yr']],energy:[['Electrical motor power','12 kWh/t'],['Sorting + conveyors','0.226 GJ/hr']]},
+          {name:'Thermal Pre-Treatment & Blending',inputs:[['Sorted 6061','20,900 t/yr'],['Sorted Low-Grade','14,800 t/yr'],['Recycled Al droplets / rejects','1,053.71 t/yr']],outputs:[['Blended furnace charge · BL-101','36,167.31 t/yr · 4.57 t/h'],['Charge temperature','150–450°C'],['Evaporated moisture / VOC','586.40 t/yr']],energy:[['Dryer thermal input','1.169 GJ/hr'],['Decoating burner','0.863 GJ/hr'],['Dryer motor','8 kWh/t · 0.134 GJ/hr']]},
+          {name:'Melting, Alloying & Refining',inputs:[['Blended charge · BL-101','36,167.31 t/yr'],['Al-Si50 / Al-Cu50 / P1020','10,681.81 t/yr'],['NaCl / KCl flux · FX-101','3,869.90 t/yr']],outputs:[['Filtered molten A380 alloy','45,226.13 t/yr · 5.68 t/h'],['Melt temperature','730°C'],['Rotary dross + MgO skim','6,519.32 t/yr']],energy:[['Rotary furnace thermal input','8.421 GJ/hr'],['Holding / refining thermal load','6.625 GJ/hr']]},
+          {name:'Ingot Casting & Stacking',inputs:[['Filtered molten A380','45,226.13 t/yr · 730°C'],['Circulating cooling water','996,044.20 t/yr · 30°C']],outputs:[['Cast A380 secondary ingots','45,000 t/yr · 136.36 t/day'],['Casting rejects → BL-101','226.13 t/yr'],['Finished ingot temperature','~80°C']],energy:[['Casting electrical power','8 kWh/t · 0.164 GJ/hr'],['Cooling duty','5.145 GJ/hr']]},
+          {name:'Off-Gas, Water & Slag Recovery',inputs:[['Furnace + decoating off-gas','13,477.61 t/yr'],['Rotary dross + MgO skim','6,519.32 t/yr']],outputs:[['Recovered metallic Al → BL-101','195.16 t/yr'],['Filtered stack gas (ST-301)','13,391.02 t/yr'],['Final solid waste','10,668.97 t/yr']],energy:[['Heat recovered · HX-301','0.120 GJ/hr'],['APC + crusher electricity','0.097 GJ/hr']]}
+        ]
+      },
+      id: {
+        telemetry:'Telemetri', reset:'Atur ulang', roofsShow:'Tampilkan atap', roofsHide:'Mode potong',
+        followBatch:'Ikuti Batch', stopTour:'Hentikan tur', relock:'Kunci kamera',
+        legendMolten:'Logam cair', legendScrap:'Scrap / ingot', legendWater:'Air pendingin', legendGas:'Gas buang',
+        help3d:'Klik mesin untuk tampilan X-ray · Klik bangunan untuk masuk · Geser untuk orbit · Scroll untuk zoom',
+        status:'Kelima tahap proses aktif · Logistik berbasis rute bebas tabrakan aktif',
+        csvLive:'LIVE · CSV WEB_TELEMETRY', csvLoading:'Menghubungkan ke CSV WEB_TELEMETRY…', csvFallback:'DESIGN BASIS · CADANGAN OFFLINE',
+        csvStatusLive:n=>`MB/EB tersinkron dari Google Sheets WEB_TELEMETRY · ${n} baris`,
+        csvStatusFallback:'WEB_TELEMETRY tidak terjangkau · menampilkan nilai Design Basis bawaan',
+        telemetryTitle:'TELEMETRI REKAYASA', inputs:'MASUKAN', outputs:'KELUARAN', energy:'ENERGI & UTILITAS',
+        stage:'TAHAP', equipment:'PERALATAN TERPILIH', temp:'Temperatur operasi',
+        zones:['01 · BAHAN BAKU & SORTIR','02 · PRA-PERLAKUAN & BLENDING','03 · PELEBURAN & PEMURNIAN','04 · PENCETAKAN & PENGIRIMAN','05 · GAS BUANG & UTILITAS'],
+        zonePills:['Tinjauan Eksterior','1. Gudang Scrap Kiri','2. Aula Proses Utama','3. Gudang Ingot Biru','4. Off-Gas & Utilitas','5. Slag & Limbah Belakang'],
+        tourSteps:['Truk scrap · gerbang','Bongkar · bunker scrap','Wheel loader → F-101','Hopper F-101','Di dalam SORT-101','Di dalam dryer DR-101','Blending BL-101','Di dalam tungku RF-101','Di dalam HF-101 · pemaduan','Di dalam degasser DG-101','Filter keramik FF-101','Pencetakan CS-101','Terowongan semprot IC-101','Stacker CW-101','Forklift → gudang biru','Dok gudang biru','Pengiriman truk'],
+        stages:[
+          {name:'Penerimaan & Penyortiran Scrap',inputs:[['Scrap High-Grade 6061','22.000 t/tahun · 2,78 t/jam'],['Scrap Low-Grade 3004/5182','18.500 t/tahun · 2,34 t/jam']],outputs:[['6061 Terpilah','20.900 t/tahun'],['Low-Grade Terpilah','14.800 t/tahun'],['Reject Non-Al → Limbah','4.800 t/tahun']],energy:[['Daya motor listrik','12 kWh/t'],['Penyortiran + konveyor','0,226 GJ/jam']]},
+          {name:'Pra-Perlakuan Termal & Blending',inputs:[['6061 Terpilah','20.900 t/tahun'],['Low-Grade Terpilah','14.800 t/tahun'],['Daur ulang Al','1.053,71 t/tahun']],outputs:[['Muatan campuran · BL-101','36.167,31 t/tahun · 4,57 t/jam'],['Temperatur muatan','150–450°C'],['Uap air / VOC','586,40 t/tahun']],energy:[['Total panas dryer','1,169 GJ/jam'],['Burner decoating','0,863 GJ/jam'],['Motor dryer','8 kWh/t · 0,134 GJ/jam']]},
+          {name:'Peleburan, Pemaduan & Pemurnian',inputs:[['Muatan campuran · BL-101','36.167,31 t/tahun'],['Master alloy + P1020','10.681,81 t/tahun'],['Fluks NaCl/KCl · FX-101','3.869,90 t/tahun']],outputs:[['Paduan A380 cair terfilter','45.226,13 t/tahun · 5,68 t/jam'],['Temperatur lelehan','730°C'],['Dross + Skim MgO','6.519,32 t/tahun']],energy:[['Input termal RF-101','8,421 GJ/jam'],['Beban termal HF-101','6,625 GJ/jam']]},
+          {name:'Pencetakan & Penumpukan Ingot',inputs:[['A380 cair terfilter','45.226,13 t/tahun · 730°C'],['Air pendingin sirkulasi','996.044,20 t/tahun · 30°C']],outputs:[['Ingot A380 tercetak','45.000 t/tahun · 136,36 t/hari'],['Reject casting → BL-101','226,13 t/tahun'],['Temperatur akhir ingot','~80°C']],energy:[['Daya listrik casting','8 kWh/t · 0,164 GJ/jam'],['Beban pendinginan','5,145 GJ/jam']]},
+          {name:'Pengolahan Gas Buang, Air & Slag',inputs:[['Gas buang furnace + decoating','13.477,61 t/tahun'],['Dross + Skim MgO','6.519,32 t/tahun']],outputs:[['Al metalik pulih → BL-101','195,16 t/tahun'],['Gas bersih cerobong (ST-301)','13.391,02 t/tahun'],['Limbah padat akhir','10.668,97 t/tahun']],energy:[['Panas pulih · HX-301','0,120 GJ/jam'],['Listrik APC + crusher','0,097 GJ/jam']]}
+        ]
+      }
+    };
+
+    const equipmentNames = {
+      'SCRAP-YARD':'Far-Left Scrap Storage Warehouse','F-101':'High-Grade 6061 Feed Hopper','F-102':'Low-Grade 3004/5182 Feed Hopper',
+      'VF-101':'Vibrating Feeder 6061','VF-102':'Vibrating Feeder 3004/5182','SORT-101':'Eddy-Current / Optical Sorter 6061','SORT-102':'Eddy-Current / Optical Sorter 3004/5182',
+      'BC-101':'Sorted 6061 Conveyor','BC-102':'Dryer Feed Conveyor','BC-103':'Low-Grade Conveyor','BC-104':'Decoater Feed Conveyor','REJECT':'Non-Al Reject Bin',
+      'DR-101':'Rotary Dryer','HAG-101':'Hot Air Generator','DC-101':'Thermal Decoating Kiln','BL-101':'Charge Blending Silo','CH-101':'Furnace Charging Machine',
+      'RF-101':'Tilting Rotary Furnace','HF-101':'Holding / Refining Furnace','AD-101':'Al-Si50 Hopper','AD-102':'Al-Cu50 Hopper','AD-103':'P1020 Hopper',
+      'DG-101':'Rotary Argon Degasser','FF-101':'Ceramic Foam Filter Box','CS-101':'Continuous Ingot Casting Machine','IC-101':'Ingot Water-Spray Cooling Tunnel',
+      'CW-101':'Automated Ingot Stacker & Strapper','FG-WAREHOUSE':'Blue Finished Ingot Warehouse','CY-301':'Cyclone Separator','HX-301':'Heat Recovery Exchanger',
+      'GC-301':'Off-Gas Cooler','BF-301':'Pulse-Jet Baghouse Filter','ST-301':'Exhaust Stack (16 m)','CWS-301':'3-Cell Cooling Tower','SW-401':'Dross Press','SW-402':'Slag Crusher / Separator',
+      'NG-101':'Natural Gas Burner Train','O2-101':'Cryogenic Oxygen Tank','FX-101':'Flux Dosing Hopper','AR-101':'Cryogenic Argon Tank',
+      'LA-101':'Molten Launder RF → HF','LA-102':'Molten Launder HF → DG','LA-103':'Molten Launder DG → FF',
+      'LOADER-1':'Wheel Loader #1 (6061)','LOADER-2':'Wheel Loader #2 (3004/5182)','FORKLIFT':'Dock Forklift','TRUCK':'Dispatch Truck','SCRAP-TRUCK':'Scrap Delivery Truck','SLAG-TRUCK':'Slag & Waste Truck'
+    };
+    const lang = () => window.currentLang || 'en';
+    const copyNow = () => VIZ_COPY[lang()] || VIZ_COPY.en;
+    const eqName = tag => equipmentNames[tag] || tag;
+
+    function parseCSV(text) {
+      const rows = []; let row = [], field = '', i = 0, inQ = false;
+      if (text.charCodeAt(0) === 0xFEFF) i = 1;
+      for (; i < text.length; i++) {
+        const c = text[i];
+        if (inQ) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; } else field += c; }
+        else if (c === '"') inQ = true;
+        else if (c === ',') { row.push(field); field = ''; }
+        else if (c === '\r' || c === '\n') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+        else field += c;
+      }
+      if (field !== '' || row.length) { row.push(field); rows.push(row); }
+      return rows.filter(r => r.some(v => v.trim() !== ''));
+    }
+    const splitItems = s => !s ? [] : String(s).split('|').map(x => x.trim()).filter(Boolean).map(it => { const m = it.match(/^([^:=]+?)\s*[:=]\s*(.+)$/); return m ? [m[1].trim(), m[2].trim()] : [it, '']; });
+
+    const telemetryCSV = { status:'loading', byTag:new Map(), byStage:new Map(), rows:0 };
+    async function loadTelemetryCSV() {
+      const url = CFG.mbEbSheetCsvUrl;
+      if (!url) { telemetryCSV.status = 'fallback'; updateCsvStatus(); return; }
+      try {
+        const res = await fetch(url, { cache:'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = parseCSV(await res.text());
+        const head = rows[0].map(h => h.trim().toLowerCase());
+        const idx = k => head.indexOf(k);
+        let count = 0;
+        rows.slice(1).forEach(r => {
+          const rawTag = (r[idx('tag')] || '').trim().toUpperCase();
+          const sm = (r[idx('stage')] || '').match(/\d+/);
+          const n = sm ? parseInt(sm[0], 10) : NaN;
+          const stg = n >= 1 && n <= 5 ? n - 1 : (n === 0 ? 0 : -1);
+          const rec = { tag:rawTag, stage:stg, temp:(r[idx('temp_c')] || '').trim(),
+            inputs_en:r[idx('inputs_en')], outputs_en:r[idx('outputs_en')], energy_en:r[idx('energy_en')],
+            inputs_id:r[idx('inputs_id')], outputs_id:r[idx('outputs_id')], energy_id:r[idx('energy_id')] };
+          if (rawTag && !/^(STAGE|ALL|TOTAL|-)/.test(rawTag)) rawTag.split(/\s*[\/,;]\s*/).forEach(t => telemetryCSV.byTag.set(t.trim(), rec));
+          else if (stg >= 0) telemetryCSV.byStage.set(stg, rec);
+          count++;
+        });
+        telemetryCSV.rows = count; telemetryCSV.status = count ? 'live' : 'fallback';
+      } catch (e) { telemetryCSV.status = 'fallback'; }
+      updateCsvStatus(); renderTelemetry();
+    }
+    function updateCsvStatus() {
+      const el = document.getElementById('viz-csv-status'); if (!el) return;
+      const c = copyNow();
+      el.textContent = telemetryCSV.status === 'live' ? c.csvStatusLive(telemetryCSV.rows) : telemetryCSV.status === 'loading' ? c.csvLoading : c.csvStatusFallback;
+    }
+
+    const telemetryState = { stage:0, selectedTag:null };
+    const twinRoot = document.getElementById('twin-canvas-mount'), twinViewport = document.getElementById('twin-viewport'), telemetryCard = document.getElementById('twin-telemetry'), tooltipEl = document.getElementById('twin-tooltip');
+
+    function renderTelemetry() {
+      const L = lang(), copy = copyNow(), st = telemetryState.stage, tag = telemetryState.selectedTag, base = copy.stages[st];
+      let rec = null, scope = '';
+      if (tag && telemetryCSV.byTag.has(tag)) { rec = telemetryCSV.byTag.get(tag); scope = tag; }
+      else if (telemetryCSV.byStage.has(st)) { rec = telemetryCSV.byStage.get(st); scope = `${copy.stage} 0${st + 1}`; }
+      const pick = k => { if (!rec) return null; const v = splitItems(L === 'id' ? (rec[k + '_id'] || rec[k + '_en']) : rec[k + '_en']); return v.length ? v : null; };
+      const data = { inputs: pick('inputs') || base.inputs, outputs: pick('outputs') || base.outputs, energy: pick('energy') || base.energy };
+
+      document.getElementById('telemetry-eyebrow').textContent = copy.telemetryTitle;
+      document.getElementById('telemetry-title').textContent = base.name;
+      document.getElementById('telemetry-stage-number').textContent = `0${st + 1} / 05`;
+      document.getElementById('viz-current-stage').textContent = `${copy.stage} 0${st + 1}`;
+
+      const section = (label, rows) => `<section class="telemetry-section"><div class="telemetry-section-title">${label}</div><div class="telemetry-list">${rows.map(([a, b]) => `<div class="telemetry-row"><span>${a}</span><strong>${b}</strong></div>`).join('')}</div></section>`;
+      const live = !!rec;
+      const srcBadge = `<div class="telemetry-source ${live ? 'live' : 'fallback'}"><i></i>${live ? `${copy.csvLive} · ${scope}` : (telemetryCSV.status === 'loading' ? copy.csvLoading : copy.csvFallback)}</div>`;
+      const tempRow = rec && rec.temp ? `<div class="telemetry-row telemetry-temp" style="margin-bottom:10px"><span>${copy.temp}</span><strong>${/°/.test(rec.temp) ? rec.temp : rec.temp + ' °C'}</strong></div>` : '';
+      document.getElementById('telemetry-body').innerHTML = `${srcBadge}${tag ? `<div class="telemetry-note" style="margin-bottom:10px"><b>${copy.equipment}:</b> ${tag} · ${eqName(tag)}</div>` : ''}${tempRow}${section(copy.inputs, data.inputs)}${section(copy.outputs, data.outputs)}${section(copy.energy, data.energy)}`;
+    }
+
+    // ---- 3D Plant Construction (1:1 scale, RF-101 anchor, X-ray cutaway, logistics loop) ----
+    const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
+    const mat = (color, roughness = .55, metalness = .25, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+    const M = {
+      navy:mat(0x073467,.5,.35), steel:mat(0x144f8b,.45,.4), silver:mat(0xc3ccd4,.3,.85), galv:mat(0xa9b4bd,.45,.7),
+      light:mat(0xe6ebf0,.55,.15), dark:mat(0x3a4756,.6,.4), rubber:mat(0x222830,.85,.05), white:mat(0xf5f7f9,.45,.1),
+      gold:mat(0xc9a65f,.35,.7), yellow:mat(0xf2c230,.5,.2), green:mat(0x2f7d4f,.6,.2),
+      orange:mat(0xfd8a0c,.4,.3,{emissive:0x5a2400,emissiveIntensity:.4}), signal:mat(0xfd8a0c,.3,.2,{emissive:0xfd8a0c,emissiveIntensity:.9}),
+      molten:mat(0xff8b0b,.25,.2,{emissive:0xf15a00,emissiveIntensity:1.4}), glass:mat(0xbfd9e8,.08,.1,{transparent:true,opacity:.25,depthWrite:false}),
+      water:mat(0x3b82b8,.2,.2,{emissive:0x0d3b68,emissiveIntensity:.3}), concrete:mat(0xd5dbe1,.93,.02), slab:mat(0xe7ebef,.9,.02),
+      asphalt:mat(0x434b54,.95,0), grass:mat(0x8db477,.98,0), yard:mat(0xdce2e7,.93,.02), wall:mat(0xe6ecf2,.6,.35), blueWall:mat(0x0a4382,.55,.35), roof:mat(0xdde3e8,.55,.45), solar:mat(0x14294a,.2,.65)
+    };
+    function addMesh(geo, material, parent, pos = [0, 0, 0], shadow = true) { const m = new THREE.Mesh(geo, material); m.position.set(...pos); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m; }
+    function box(parent, size, pos, material = M.steel, rot = null) { const m = addMesh(UNIT_BOX, material, parent, pos); m.scale.set(...size); if (rot) m.rotation.set(...rot); return m; }
+    function cyl(parent, rt, rb, h, pos, material = M.steel, seg = 20, rot = null) { const m = addMesh(new THREE.CylinderGeometry(rt, rb, h, seg), material, parent, pos); if (rot) m.rotation.set(...rot); return m; }
+    const AX = { x:[0, 0, PI / 2], z:[PI / 2, 0, 0] };
+
+    let renderer, scene, camera, controls, raycaster, pointer;
+    const stageGroups = [], equipment = new Map(), pickables = [], buildingClickTargets = [], animators = [], buildings = {};
+    let activeCutawayZone = 'overview', roofsOn = false, cameraGoal = null, targetGoal = null, lastFrame = 0, simTime = 0, twinVisible = true;
+    let hoverHelper, selectHelper, inspectedTag = null, BUILD_G = null;
+
+    function casing(m) { if (BUILD_G && m) BUILD_G.userData.casings.push(m); return m; }
+    function inner(parent) { const gi = new THREE.Group(); gi.visible = false; parent.add(gi); if (BUILD_G) BUILD_G.userData.inners.push(gi); return gi; }
+    function addEquipment(stage, tag, pos, build, { rotY = 0 } = {}) {
+      const g = new THREE.Group(); g.position.set(...pos); g.rotation.y = rotY;
+      g.userData = { stage, tag, name: eqName(tag), isEquipment:true, casings:[], inners:[] };
+      stageGroups[stage].add(g); BUILD_G = g; try { build(g); } finally { BUILD_G = null; }
+      equipment.set(tag, g); pickables.push(g); return g;
+    }
+    function setInspect(tag) {
+      if (inspectedTag === tag) return;
+      const prev = inspectedTag && equipment.get(inspectedTag);
+      if (prev) { prev.userData.casings.forEach(m => { if (m.userData.origMat) m.material = m.userData.origMat; }); prev.userData.inners.forEach(gi => gi.visible = false); }
+      inspectedTag = null;
+      const g = tag && equipment.get(tag);
+      if (!g || (!g.userData.casings.length && !g.userData.inners.length)) return;
+      g.userData.casings.forEach(m => { if (!m.userData.origMat) m.userData.origMat = m.material; const xm = m.userData.origMat.clone(); xm.transparent = true; xm.opacity = .14; xm.depthWrite = false; m.material = xm; });
+      g.userData.inners.forEach(gi => gi.visible = true);
+      inspectedTag = tag;
+    }
+
+    const ZONES = [
+      { x0:-45.5, x1:-29, z0:-12, z1:12 }, { x0:-29, x1:-11, z0:-12, z1:12 },
+      { x0:-11, x1:13, z0:-12, z1:12 }, { x0:13, x1:29.5, z0:-12, z1:12 }, { x0:-71, x1:-48, z0:-34, z1:-9.6 }
+    ];
+    const ZONE_CAMERAS = {
+      overview:  { pos:[-6, 118, 158], target:[-18, 0, -4], cutaway:null },
+      scrap:     { pos:[-74, 17, 40],  target:[-98, 2.2, 4], cutaway:'scrap' },
+      central:   { pos:[-6, 22, 34],   target:[-8, 2.5, 0],  cutaway:'central' },
+      warehouse: { pos:[60, 16, 30],   target:[44, 2.5, -8], cutaway:'warehouse' },
+      offgas:    { pos:[-30, 24, 8],   target:[-60, 5, -18], cutaway:null },
+      slag:      { pos:[6, 18, -18],   target:[-18, 2, -50], cutaway:null }
+    };
+
+    function makeShed(x0, x1, z0, z1, { zoneKey, eave = 11.5, ridge = 14.5, wall = M.wall, solar = false }) {
+      const W = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+      const frame = new THREE.Group(), roof = new THREE.Group(), high = new THREE.Group(), low = new THREE.Group();
+      scene.add(frame, roof, high, low);
+      buildings[zoneKey] = { roof, high, low };
+      const hit = addMesh(UNIT_BOX, new THREE.MeshBasicMaterial({ visible:false }), scene, [cx, eave / 2, cz], false);
+      hit.scale.set(W, eave + 2, D); hit.userData = { isBuilding:true, zoneKey }; buildingClickTargets.push(hit);
+      box(frame, [W, .06, D], [cx, .03, cz], M.slab).castShadow = false;
+      for (let z = z0; z <= z1; z += 8) for (const x of [x0, x1]) box(frame, [.42, eave, .42], [x, eave / 2, z], M.navy);
+      box(roof, [W + .8, .35, D + .8], [cx, eave + .2, cz], M.roof);
+      if (solar) for (let sx = x0 + 6; sx < x1 - 4; sx += 8) for (let sz = z0 + 5; sz < z1 - 4; sz += 7) box(roof, [6, .12, 5], [sx, eave + .45, sz], M.solar);
+      box(high, [W, eave, .16], [cx, eave / 2, z0], wall);
+      box(high, [W, eave - 5, .16], [cx, 5 + (eave - 5) / 2, z1], wall);
+      for (const x of [x0, x1]) box(high, [.16, eave, D], [x, eave / 2, cz], wall);
+      box(low, [W, 1.1, .16], [cx, .55, z0], wall);
+      box(low, [W, .45, .16], [cx, .225, z1], M.navy);
+      for (const x of [x0, x1]) box(low, [.16, 1.1, D], [x, .55, cz], wall);
+    }
+
+    function makePlant() {
+      scene = new THREE.Scene(); scene.background = new THREE.Color(0xdfeaf4); scene.fog = new THREE.Fog(0xdfeaf4, 260, 620);
+      camera = new THREE.PerspectiveCamera(40, 1, .12, 1300);
+      renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+      twinRoot.appendChild(renderer.domElement);
+
+      const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+      controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = .07; controls.maxPolarAngle = PI / 2.02;
+      controls.addEventListener('start', () => { cameraGoal = null; targetGoal = null; if (tour.active && tour.locked) { tour.locked = false; updateTourUI(); } });
+      raycaster = new THREE.Raycaster(); pointer = new THREE.Vector2();
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x8095a8, 1.5));
+      const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(-55, 110, 75); sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left:-135, right:135, top:95, bottom:-95, near:10, far:360 }); scene.add(sun);
+
+      for (let i = 0; i < 5; i++) { const g = new THREE.Group(); stageGroups.push(g); scene.add(g); }
+
+      // Ground, roads & 3 industrial buildings
+      const ground = addMesh(new THREE.PlaneGeometry(640, 420), M.grass, scene, [0, -.02, 0], false); ground.rotation.x = -PI / 2;
+      box(scene, [192, .04, 110], [-16, 0, -5], M.yard).castShadow = false;
+      box(scene, [184, .04, 9.4], [-18, .02, 21.9], M.asphalt).castShadow = false;
+      box(scene, [10.2, .04, 28.2], [-46, .02, 40], M.asphalt).castShadow = false;
+      box(scene, [24, 8.4, 9], [8, 4.2, 33.5], M.light); box(scene, [24.6, .9, 9.6], [8, 8.85, 33.5], M.navy);
+
+      makeShed(-108, -88, -48, 16, { zoneKey:'scrap', eave:9.4, wall:M.wall });
+      makeShed(-46, 30, -30, 14, { zoneKey:'central', eave:11.5, wall:M.wall, solar:true });
+      makeShed(30, 58, -30, 6, { zoneKey:'warehouse', eave:13.2, wall:M.blueWall, solar:true });
+
+      // Stage 01
+      addEquipment(0, 'SCRAP-YARD', [-98, 0, 11], g => { box(g, [18, 2.2, 9], [0, 1.1, 0], M.silver); });
+      for (const [tag, z, col] of [['F-101', -4.5, M.navy], ['F-102', 4.5, M.steel]]) {
+        addEquipment(0, tag, [-40.6, 0, z], g => { cyl(g, 1.98, .42, .9, [0, 1.95, 0], col, 4); box(g, [2.8, .8, 2.8], [0, 2.8, 0], col); });
+      }
+      addEquipment(0, 'VF-101', [-38.8, 0, -4.5], g => box(g, [2.2, .35, 1.1], [0, .95, 0], M.galv));
+      addEquipment(0, 'VF-102', [-38.8, 0, 4.5], g => box(g, [2.2, .35, 1.1], [0, .95, 0], M.galv));
+      for (const [tag, z] of [['SORT-101', -4.5], ['SORT-102', 4.5]]) {
+        addEquipment(0, tag, [-35.8, 0, z], g => { casing(box(g, [2.3, 1.2, 1.8], [0, 1.6, 0], M.white)); const ins = inner(g); box(ins, [2.0, .1, 1.0], [0, 1.05, 0], M.signal); });
+      }
+      addEquipment(0, 'BC-101', [-32.4, 0, -4.5], g => box(g, [3.0, .24, 1.0], [0, 1.0, 0], M.dark));
+      addEquipment(0, 'BC-103', [-32.4, 0, 4.5], g => box(g, [3.0, .24, 1.0], [0, 1.0, 0], M.dark));
+
+      // Stage 02
+      addEquipment(1, 'HAG-101', [-27.2, 0, -8.2], g => box(g, [1.8, 1.6, 1.5], [0, .8, 0], M.navy));
+      for (const [tag, z, hot] of [['DR-101', -4.5, false], ['DC-101', 4.5, true]]) {
+        addEquipment(1, tag, [-24.2, 0, z], g => {
+          const drum = casing(cyl(g, 1.05, 1.05, 5.4, [0, 1.92, 0], hot ? M.orange : M.steel, 28, AX.x));
+          const ins = inner(g); box(ins, [4.8, .35, 1.4], [0, 1.4, 0], hot ? M.molten : M.silver);
+          animators.push(dt => { drum.rotation.x += dt * .5; });
+        });
+      }
+      addEquipment(1, 'BL-101', [-16.2, 0, 0], g => { cyl(g, 1.55, .3, 1.4, [0, 1.6, 0], M.steel, 24); cyl(g, 1.55, 1.55, 1.85, [0, 3.2, 0], M.steel, 24); });
+      addEquipment(1, 'CH-101', [-11.8, 0, 0], g => box(g, [4.0, .45, 1.2], [0, 1.6, 0], M.galv, [0, 0, .35]));
+
+      // Stage 03 — RF-101 Scale Anchor (5.72 × 3.20 × 4.86 m)
+      addEquipment(2, 'RF-101', [-6.5, 0, 0], g => {
+        box(g, [5.72, .35, 3.20], [0, .175, 0], M.navy);
+        const drum = casing(cyl(g, 1.35, 1.35, 3.8, [0, 2.55, 0], M.dark, 32, AX.x));
+        const ins = inner(g); box(ins, [3.4, .5, 1.9], [0, 1.9, 0], M.molten);
+        animators.push(dt => { drum.rotation.x += dt * .55; });
+      });
+      addEquipment(2, 'HF-101', [3.0, 0, 0], g => {
+        casing(box(g, [4.6, 2.3, 3.5], [0, 1.45, 0], M.dark));
+        const ins = inner(g); box(ins, [4.0, .8, 2.9], [0, .95, 0], M.molten);
+      });
+      addEquipment(2, 'DG-101', [8.4, 0, 0], g => {
+        casing(box(g, [2.1, 1.5, 2.1], [0, .75, 0], M.steel));
+        const rotor = cyl(g, .07, .07, 1.8, [0, 1.4, 0], M.dark, 10);
+        const ins = inner(g); box(ins, [1.8, 1.1, 1.8], [0, .8, 0], M.molten);
+        animators.push(dt => { rotor.rotation.y += dt * 7; });
+      });
+      addEquipment(2, 'FF-101', [12.0, 0, 0], g => {
+        casing(box(g, [1.7, 1.0, 1.4], [0, .8, 0], M.steel));
+        const ins = inner(g); box(ins, [1.5, .4, 1.2], [0, .9, 0], M.gold);
+      });
+
+      // Stage 04
+      addEquipment(3, 'CS-101', [17.8, 0, 0], g => { box(g, [7.6, .35, 1.6], [0, .78, 0], M.navy); box(g, [7.2, .12, 1.1], [0, 1.0, 0], M.molten); });
+      addEquipment(3, 'IC-101', [23.8, 0, 0], g => { casing(box(g, [4.4, 1.5, 1.6], [0, 1.65, 0], M.glass)); const ins = inner(g); box(ins, [4.0, .14, 1.1], [0, .92, 0], M.silver); });
+      addEquipment(3, 'CW-101', [28.0, 0, 0], g => { box(g, [3.8, .3, 2.8], [0, 3.85, 0], M.steel); box(g, [1.2, .9, .8], [0, .45, 0], M.silver); });
+      addEquipment(3, 'FG-WAREHOUSE', [44.5, 0, -15], g => { for (let i = 0; i < 6; i++) box(g, [1.2, 1.0, .8], [-6 + i * 2.5, .5, 0], M.silver); });
+
+      // Stage 05
+      addEquipment(4, 'CY-301', [-60, 0, -31], g => { cyl(g, 1.4, .3, 2.6, [0, 2.3, 0], M.steel, 24); cyl(g, 1.4, 1.4, 3.4, [0, 5.3, 0], M.steel, 24); });
+      addEquipment(4, 'HX-301', [-60, 0, -25], g => cyl(g, .85, .85, 3.6, [0, 1.75, 0], M.light, 24, AX.z));
+      addEquipment(4, 'GC-301', [-60, 0, -19.5], g => box(g, [2.0, 3.2, 1.8], [0, 2.6, 0], M.steel));
+      addEquipment(4, 'BF-301', [-60, 0, -13], g => { box(g, [3.6, 2.9, 5.2], [0, 4.15, 0], M.light); box(g, [3.7, .6, 5.3], [0, 5.9, 0], M.navy); });
+      addEquipment(4, 'ST-301', [-52, 0, -16], g => cyl(g, .65, .95, 16, [0, 8.25, 0], M.light, 24));
+      addEquipment(4, 'CWS-301', [-70, 0, 13], g => box(g, [3.5, 3.4, 7.5], [0, 1.7, 0], M.steel));
+      addEquipment(4, 'SW-401', [-5.5, 0, -6.8], g => box(g, [2.2, 3.0, 2.0], [0, 1.5, 0], M.navy));
+      addEquipment(4, 'SW-402', [-1.8, 0, -6.8], g => box(g, [2.4, 2.1, 1.8], [0, 1.05, 0], M.dark));
+
+      // Moving Logistics Vehicles (Trucks & Wheel Loader)
+      const dispatchTruck = addEquipment(3, 'TRUCK', [60, 0, 21.9], g => { box(g, [2.5, 2.4, 2.2], [0, 1.5, 3.6], M.white); box(g, [2.5, 2.6, 7.0], [0, 2.5, -1.1], M.navy); });
+      const scrapTruck = addEquipment(0, 'SCRAP-TRUCK', [-98, 0, 18], g => { box(g, [2.5, 2.2, 2.2], [0, 1.5, 3.6], M.steel); box(g, [2.5, 1.5, 7.0], [0, 2.0, -1.1], M.orange); });
+      const loader1 = addEquipment(0, 'LOADER-1', [-66, 0, -4.5], g => { box(g, [1.8, 1.6, 3.4], [0, 1.2, 0], M.yellow); box(g, [2.1, .9, 1.0], [0, .6, 2.2], M.dark); });
+      const dockForklift = addEquipment(3, 'FORKLIFT', [37, 0, -2], g => { box(g, [1.2, 1.8, 2.1], [0, 1.0, 0], M.orange); });
+
+      animators.push(() => {
+        const cyc = (simTime % 40) / 40;
+        loader1.position.x = -91 + Math.sin(cyc * PI * 2) * 23 + 23;
+        loader1.rotation.y = Math.cos(cyc * PI * 2) >= 0 ? PI / 2 : -PI / 2;
+        dispatchTruck.position.x = 44 + cyc * 90;
+        dispatchTruck.rotation.y = PI / 2;
+      });
+
+      hoverHelper = new THREE.Box3Helper(new THREE.Box3(), 0x144f8b); hoverHelper.visible = false; scene.add(hoverHelper);
+      selectHelper = new THREE.Box3Helper(new THREE.Box3(), 0xfd8a0c); selectHelper.visible = false; scene.add(selectHelper);
+
+      const pick = e => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(pickables, true);
+        for (const h of hits) { let o = h.object; while (o && !o.userData.isEquipment) o = o.parent; if (o && o.visible) return { type:'equipment', obj:o }; }
+        const bHits = raycaster.intersectObjects(buildingClickTargets, false);
+        if (bHits.length) return { type:'building', zoneKey:bHits[0].object.userData.zoneKey };
+        return null;
+      };
+      let downPt = null;
+      renderer.domElement.addEventListener('pointerdown', e => { downPt = { x:e.clientX, y:e.clientY }; });
+      renderer.domElement.addEventListener('pointerup', e => {
+        if (!downPt || Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 6) return;
+        const hit = pick(e); if (!hit) return;
+        if (tour.active) stopTour();
+        if (hit.type === 'equipment') selectTag(hit.obj.userData.tag, { focus:true });
+        else if (hit.type === 'building') flyToZone(hit.zoneKey);
+      });
+      renderer.domElement.addEventListener('pointermove', e => {
+        const hit = pick(e); const rect = twinViewport.getBoundingClientRect();
+        if (hit && hit.type === 'equipment') {
+          const o = hit.obj; renderer.domElement.style.cursor = 'pointer';
+          tooltipEl.innerHTML = `<b>${o.userData.tag}</b><span>${eqName(o.userData.tag)}</span>`; tooltipEl.classList.add('show');
+          tooltipEl.style.transform = `translate(${Math.min(e.clientX - rect.left + 14, rect.width - 230)}px, ${e.clientY - rect.top + 16}px)`;
+          hoverHelper.box.setFromObject(o); hoverHelper.visible = true;
+        } else {
+          renderer.domElement.style.cursor = hit ? 'pointer' : 'grab'; tooltipEl.classList.remove('show'); hoverHelper.visible = false;
+        }
+      });
+
+      resetTwinCamera(true); resizeTwin();
+    }
+
+    function applyCutawayState() {
+      Object.entries(buildings).forEach(([key, b]) => {
+        const showRoof = roofsOn && activeCutawayZone !== key;
+        b.roof.visible = showRoof; b.high.visible = showRoof; b.low.visible = !showRoof;
+      });
+      const btn = document.getElementById('toggle-roofs');
+      if (btn) { btn.setAttribute('aria-pressed', String(roofsOn)); btn.querySelector('[data-label]').textContent = roofsOn ? copyNow().roofsHide : copyNow().roofsShow; }
+    }
+    function flyToZone(zoneKey, instant = false) {
+      const preset = ZONE_CAMERAS[zoneKey] || ZONE_CAMERAS.overview;
+      setInspect(null); activeCutawayZone = preset.cutaway; roofsOn = true; applyCutawayState();
+      document.querySelectorAll('#zone-pills-bar .zone-pill').forEach(btn => btn.classList.toggle('active', btn.dataset.zone === zoneKey));
+      targetGoal = new V3(...preset.target); cameraGoal = new V3(...preset.pos);
+      if (instant) { camera.position.copy(cameraGoal); controls.target.copy(targetGoal); cameraGoal = targetGoal = null; }
+    }
+    document.getElementById('zone-pills-bar').addEventListener('click', e => { const p = e.target.closest('.zone-pill'); if (p) { if (tour.active) stopTour(); flyToZone(p.dataset.zone); } });
+
+    const VIEW_DIR = new V3(.42, .52, .74).normalize();
+    function focusTag(tag) {
+      const g = equipment.get(tag); if (!g) return;
+      const p = g.position;
+      activeCutawayZone = (p.x >= -108 && p.x <= -88) ? 'scrap' : (p.x >= -46 && p.x <= 30) ? 'central' : (p.x > 30 && p.x <= 58) ? 'warehouse' : null;
+      roofsOn = true; applyCutawayState(); setInspect(tag);
+      const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new V3()), s = b.getSize(new V3());
+      const d = Math.max(7, Math.max(s.x, s.y * 1.4, s.z) * 2.2);
+      targetGoal = c; cameraGoal = c.clone().addScaledVector(VIEW_DIR, d);
+    }
+    function selectTag(tag, { focus = true, silent = false } = {}) {
+      const g = equipment.get(tag); telemetryState.selectedTag = tag;
+      if (g) { telemetryState.stage = g.userData.stage; selectHelper.box.setFromObject(g); selectHelper.visible = true; if (focus) focusTag(tag); }
+      if (!silent && window.nozSetActiveEquipment) window.nozSetActiveEquipment(tag, telemetryState.stage);
+      renderTelemetry();
+    }
+    function resetTwinCamera(instant = false) {
+      telemetryState.selectedTag = null; if (selectHelper) selectHelper.visible = false; setInspect(null);
+      flyToZone('overview', instant === true);
+    }
+
+    const TOUR_TAGS = ['SCRAP-TRUCK','SCRAP-YARD','LOADER-1','F-101','SORT-101','DR-101','BL-101','RF-101','HF-101','DG-101','FF-101','CS-101','IC-101','CW-101','FORKLIFT','FG-WAREHOUSE','TRUCK'];
+    const tour = { active:false, locked:true, step:0, t:0, dur:4.0 };
+    function startTour() { tour.active = true; tour.step = 0; tour.t = 0; selectTag(TOUR_TAGS[0], { focus:true }); updateTourUI(); }
+    function stopTour() { tour.active = false; setInspect(null); updateTourUI(); }
+    function updateTour(dt) {
+      if (!tour.active) return;
+      tour.t += dt;
+      document.getElementById('tour-progress-fill').style.width = `${((tour.step + tour.t / tour.dur) / TOUR_TAGS.length) * 100}%`;
+      if (tour.t >= tour.dur) {
+        tour.t = 0;
+        if (tour.step < TOUR_TAGS.length - 1) { tour.step++; selectTag(TOUR_TAGS[tour.step], { focus:tour.locked }); updateTourUI(); }
+        else { stopTour(); resetTwinCamera(); }
+      }
+    }
+    function updateTourUI() {
+      const c = copyNow(), bar = document.getElementById('tour-bar'), btn = document.getElementById('tour-toggle');
+      btn.querySelector('[data-label]').textContent = tour.active ? c.stopTour : c.followBatch;
+      btn.querySelector('[data-icon]').textContent = tour.active ? '■' : '▶';
+      btn.setAttribute('aria-pressed', String(tour.active));
+      bar.classList.toggle('viz-hidden', !tour.active);
+      document.getElementById('tour-steps').innerHTML = c.tourSteps.map((s, i) => `<button type="button" data-step="${i}" class="tour-step ${i === tour.step ? 'current' : ''} ${i < tour.step ? 'done' : ''}">${s}</button>`).join('<span class="tour-arrow">→</span>');
+    }
+    document.getElementById('tour-toggle').addEventListener('click', () => tour.active ? stopTour() : startTour());
+    document.getElementById('tour-steps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) { tour.step = Number(b.dataset.step); tour.t = 0; selectTag(TOUR_TAGS[tour.step], { focus:true }); updateTourUI(); } });
+    document.getElementById('tour-close').addEventListener('click', stopTour);
+    document.getElementById('toggle-roofs').addEventListener('click', () => { roofsOn = !roofsOn; if (!roofsOn) activeCutawayZone = null; applyCutawayState(); });
+    document.getElementById('toggle-telemetry').addEventListener('click', () => telemetryCard.classList.toggle('viz-hidden'));
+    document.getElementById('reset-twin-camera').addEventListener('click', () => { if (tour.active) stopTour(); resetTwinCamera(); });
+
+    function resizeTwin() { if (!renderer || !camera) return; const w = Math.max(1, twinViewport.clientWidth), h = Math.max(1, twinViewport.clientHeight); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    function animateTwin(now) {
+      requestAnimationFrame(animateTwin);
+      const dt = Math.min(.05, (now - lastFrame) / 1000 || .016); lastFrame = now;
+      if (!twinVisible || document.hidden) return;
+      simTime += dt; animators.forEach(fn => fn(dt)); updateTour(dt);
+      if (cameraGoal && targetGoal) {
+        const k = 1 - Math.exp(-dt * 3.2); camera.position.lerp(cameraGoal, k); controls.target.lerp(targetGoal, k);
+        if (!tour.active && camera.position.distanceTo(cameraGoal) < .05) { cameraGoal = null; targetGoal = null; }
+      }
+      controls.update(); renderer.render(scene, camera);
+    }
+
+    window.NozuveraTwin = {
+      selectStage: idx => { telemetryState.stage = idx; flyToZone(idx === 4 ? 'offgas' : 'central'); renderTelemetry(); },
+      updateLanguage: () => {
+        const t = copyNow();
+        document.querySelectorAll('[data-viz-i18n]').forEach(el => { if (t[el.dataset.vizI18n]) el.textContent = t[el.dataset.vizI18n]; });
+        document.getElementById('viz-bottom-status-text').textContent = t.status;
+        document.querySelectorAll('#zone-pills-bar .zone-pill').forEach((p, i) => { if (t.zonePills[i]) p.textContent = t.zonePills[i]; });
+        updateCsvStatus(); applyCutawayState(); updateTourUI(); renderTelemetry();
+      },
+      reset: resetTwinCamera,
+      clearSelection: () => { telemetryState.selectedTag = null; if (selectHelper) selectHelper.visible = false; renderTelemetry(); },
+      focusTag: tag => { if (equipment.has(tag)) selectTag(tag, { focus:true, silent:true }); },
+      selectTag, hasTag: tag => equipment.has(tag)
+    };
+
+    makePlant();
+    applyCutawayState();
+    requestAnimationFrame(animateTwin);
+    window.addEventListener('resize', resizeTwin);
+    loadTelemetryCSV();
+    window.NozuveraTwin.updateLanguage();
+
+    // Handle deep links from pfd.html (?tag=RF-101 or ?stage=2)
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('tag')) {
+      const tag = params.get('tag').toUpperCase();
+      if (equipment.has(tag)) setTimeout(() => selectTag(tag, { focus:true }), 250);
+    } else if (params.has('stage')) {
+      const stg = Math.max(0, Math.min(4, parseInt(params.get('stage'), 10) || 0));
+      setTimeout(() => window.selectStage(stg), 250);
+    }
+  </script>
+</body>
+</html>

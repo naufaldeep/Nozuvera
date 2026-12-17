@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Careers & PKL — PT Nozuvera Alloy Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./site-shared.js"></script>
+  <style>
+    :root { --navy:#073467; --steel:#144F8B; --orange:#FD8A0C; --gray:#C8C8C8; --offwhite:#FEFDFC; }
+    body { background-color: var(--offwhite); color: #10243E; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .job-card { display:flex;flex-direction:column;border:1px solid #C8C8C8;border-radius:12px;background:#fff;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease; }
+    .job-card:hover { border-color:#144F8B;box-shadow:0 14px 32px rgba(7,52,103,.1); }
+    .job-card details summary { list-style:none;cursor:pointer; } .job-card details summary::-webkit-details-marker { display:none; }
+    .job-card details[open] .sum-closed, .job-card details:not([open]) .sum-open { display:none; }
+    .salary-pill { display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:7px;background:#fff4e6;color:#9a4d00;font:800 12px ui-monospace,monospace; }
+    .track-card { border:1px solid #C8C8C8;border-radius:12px;background:#FEFDFC;padding:22px; }
+    #apply-backdrop { position:fixed;inset:0;z-index:80;background:rgba(7,26,52,.45);opacity:0;pointer-events:none;transition:opacity .2s ease; }
+    #apply-drawer { position:fixed;z-index:90;top:0;right:0;height:100%;width:min(460px,100%);background:#FEFDFC;box-shadow:-20px 0 50px rgba(7,26,52,.25);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column; }
+    body.drawer-open #apply-backdrop { opacity:1;pointer-events:auto; } body.drawer-open #apply-drawer { transform:none; }
+    #apply-drawer label { display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#52647a;margin-bottom:5px; }
+    #apply-drawer input, #apply-drawer select, #apply-drawer textarea { width:100%;border:1px solid #C8C8C8;border-radius:6px;background:#fff;padding:9px 11px;font-size:14px;color:#073467; }
+    #apply-drawer input:focus, #apply-drawer select:focus, #apply-drawer textarea:focus { outline:none;border-color:#144F8B;box-shadow:0 0 0 3px rgba(20,79,139,.12); }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#144F8B] selection:text-white">
+  <header id="site-header" class="sticky top-0 z-50 bg-[#FEFDFC]/95 backdrop-blur border-b border-[#C8C8C8]/70"></header>
+
+  <section id="careers" class="py-16 lg:py-24 bg-white border-b border-[#C8C8C8]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="max-w-3xl space-y-3">
+        <p id="car-eyebrow" class="text-xs font-bold tracking-widest uppercase text-[#144F8B]"></p>
+        <h1 id="car-title" class="text-2xl sm:text-4xl font-bold text-[#073467]"></h1>
+        <p id="car-sub" class="text-slate-700 leading-relaxed"></p>
+      </div>
+      <div class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="space-y-1">
+            <h2 id="jobs-title" class="text-lg sm:text-xl font-bold text-[#073467]"></h2>
+            <p id="jobs-sub" class="text-sm text-slate-600 max-w-3xl"></p>
+          </div>
+          <span id="jobs-count" class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-[#073467]/5 text-[#073467] border border-[#C8C8C8]"></span>
+        </div>
+        <div id="jobs-grid" class="grid md:grid-cols-2 gap-6"></div>
+      </div>
+      <div id="intern-block" class="rounded-2xl border border-[#C8C8C8] bg-gradient-to-br from-[#073467]/[0.04] to-white p-6 sm:p-8"></div>
+    </div>
+  </section>
+
+  <footer id="site-footer" class="bg-[#073467] text-white border-t border-[#144F8B]"></footer>
+
+  <div id="apply-backdrop" onclick="closeApplyDrawer()"></div>
+  <aside id="apply-drawer" role="dialog" aria-modal="true" aria-labelledby="apply-title" aria-hidden="true">
+    <div class="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#C8C8C8] bg-[#073467] text-white">
+      <div>
+        <p class="text-[10px] font-bold tracking-widest text-[#FD8A0C]">PT Nozuvera Alloy Nusantara · KIIC Karawang</p>
+        <h3 id="apply-title" class="text-lg font-bold mt-1">Job Application</h3>
+      </div>
+      <button type="button" onclick="closeApplyDrawer()" id="drawer-close-btn" class="px-2.5 py-1 rounded border border-white/40 text-xs font-semibold hover:bg-white/10">Close</button>
+    </div>
+    <form id="apply-form" onsubmit="handleApplySubmit(event)" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+      <div><label for="apply-role" id="lbl-role"></label><select id="apply-role" required></select></div>
+      <div><label for="apply-name" id="lbl-name"></label><input id="apply-name" type="text" required autocomplete="name" /></div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label for="apply-email" id="lbl-email"></label><input id="apply-email" type="email" required autocomplete="email" /></div>
+        <div><label for="apply-phone" id="lbl-phone"></label><input id="apply-phone" type="tel" autocomplete="tel" /></div>
+      </div>
+      <div><label for="apply-inst" id="lbl-inst"></label><input id="apply-inst" type="text" /></div>
+      <div><label for="apply-cv" id="lbl-cv"></label><input id="apply-cv" type="file" accept=".pdf,application/pdf" multiple /></div>
+      <div><label for="apply-note" id="lbl-note"></label><textarea id="apply-note" rows="4"></textarea></div>
+      <p class="text-[11px] text-slate-500" id="lbl-privacy"></p>
+      <button type="submit" id="lbl-submit" class="w-full px-6 py-3 rounded font-semibold text-sm bg-[#FD8A0C] text-white hover:bg-[#e67800] transition-colors"></button>
+      <p id="apply-status" class="hidden text-xs font-medium text-[#144F8B] bg-[#144F8B]/5 border border-[#144F8B]/20 rounded p-3"></p>
+    </form>
+  </aside>
+
+  <script>
+    const CAREERS = {
+      en: {
+        eyebrow: "CAREERS AT KIIC KARAWANG",
+        title: "Build the Circular Aluminum Industry with Us",
+        subtitle: "Join the team commissioning a 45,000 MT/yr secondary A380 ingot plant — from rotary melting and refining to quality assurance and environmental compliance.",
+        jobsTitle: "Open Full-Time Positions",
+        jobsSubtitle: "All roles are on-site at Kawasan Industri KIIC, Karawang. Salary ranges are gross monthly figures calibrated to 2026 Karawang manufacturing benchmarks.",
+        labels: { salary: "Salary Range", major: "Required Major(s)", desc: "Job Description", skills: "Preferred Experience & Skillset", apply: "Apply Now", details: "View role details", hide: "Hide details" },
+        jobs: [
+          { id: "mpe", title: "Metallurgical & Melting Process Engineer", dept: "Smelting & Refining Dept.", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 9.500.000 – Rp 14.000.000 / month", major: "S1 Metallurgical Engineering, Materials Engineering, or Chemical Engineering.",
+            desc: "Optimize tilting rotary furnace (RF-101) melting cycles, flux ratios, master-alloy trimming (Al-Si50, Al-Cu50, P1020) to meet ASTM B179 A380 targets, and rotary argon degassing efficiency.",
+            skills: "1–3 years in secondary aluminum / non-ferrous smelting or foundry operations; familiar with OES spectrometry, mass/energy balance modeling, and thermodynamic software (FactSage / Thermo-Calc)." },
+          { id: "mcs", title: "Melting & Casting Shift Supervisor", dept: "Production Operations Dept.", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 8.500.000 – Rp 12.000.000 / month", major: "D4 / S1 Metallurgical, Mechanical, or Industrial Engineering.",
+            desc: "Supervise 24/7 shift crews across scrap charging, rotary melting, launder transfer, continuous ingot casting (CS-101), and interlocking pallet strapping while enforcing molten-metal PPE and LOTO protocols.",
+            skills: "2+ years supervising high-temperature furnace or die-casting lines; strong leadership, lean 5S shopfloor discipline, and shift KPI reporting." },
+          { id: "qca", title: "Quality Control & OES Laboratory Analyst", dept: "Quality Assurance Dept.", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 6.500.000 – Rp 8.500.000 / month", major: "D3 / S1 Chemical Analysis (Analis Kimia), Metallurgical Engineering, or Chemistry.",
+            desc: "Perform Optical Emission Spectrometry (OES) melt bath checks, Reduced Pressure Test (RPT) hydrogen porosity testing, incoming scrap moisture/coating inspection, and issue batch Certificates of Analysis (CoA).",
+            skills: "Hands-on experience with OES/XRF instrumentation, ASTM B179 alloy standards, and ISO 9001 quality documentation." },
+          { id: "hse", title: "HSE & Environmental Compliance Officer", dept: "HSE & ESG Dept.", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 7.500.000 – Rp 10.500.000 / month", major: "S1 Environmental Engineering, Occupational Health & Safety (K3), or Chemical Engineering.",
+            desc: "Monitor baghouse stack emissions (BF-301 / ST-301), manage licensed salt-slag/dross (Limbah B3) manifests, conduct molten-metal safety audits, and maintain ISO 14001 / ISO 45001 / KLHK PROPER compliance.",
+            skills: "Certified Ahli K3 Umum (Kemnaker RI); experience with industrial air pollution control and hazardous waste reporting (SIMPEL KLHK)." }
+        ],
+        intern: {
+          eyebrow: "STUDENT PROGRAM", title: "Student Internship & PKL / Kerja Praktik Program", subtitle: "Structured on-site placements with a dedicated plant mentor, real process data, and a completion certificate.",
+          tracks: [
+            { id: "kp", badge: "S1 / D4", title: "University Internship / Kerja Praktik (KP) & Tugas Akhir", duration: "1–6 months", majorsLabel: "Open to", majors: "Metallurgical & Materials Engineering, Chemical Engineering, Mechanical Engineering, Electrical/Instrumentation Engineering, Industrial Engineering, and Environmental/K3 Engineering.", focusLabel: "Focus areas", focus: "Furnace thermal efficiency, A380 alloy refinement, scrap yield optimization, and off-gas/slag valorization." },
+            { id: "pkl", badge: "SMK", title: "Vocational High School PKL / Prakerin", duration: "3–6 months", majorsLabel: "Open to", majors: "Teknik Mesin, Teknik Pengelasan/Fabrikasi, Teknik Otomasi Industri, Teknik Kimia Industri, and Analis Kimia.", focusLabel: "Focus areas", focus: "Preventive maintenance, conveyor/casting line operations, and routine QC lab sampling." }
+          ],
+          benefitsTitle: "Program Benefits", benefits: ["Monthly transport & meal allowance", "Complete safety PPE kit", "Assigned plant mentor", "Completion certificate"],
+          reqTitle: "Submission Requirements", reqs: ["Curriculum Vitae (CV)", "Academic Transcript", "Official University / School Cover Letter (Surat Pengantar)"],
+          cta: "Register for PKL / KP"
+        },
+        drawer: { titleJob: "Job Application", titlePkl: "PKL / KP Registration", role: "Position / Program", name: "Full Name", email: "Email", phone: "Phone / WhatsApp", institution: "Last Education / University / School", cv: "CV & Supporting Documents (PDF)", note: "Short Cover Note", submit: "Submit Application", close: "Close", success: "Application captured in preview mode. Connect this form to your HR email or ATS endpoint when deploying.", privacy: "Your data is used only for recruitment at PT Nozuvera Alloy Nusantara." }
+      },
+      id: {
+        eyebrow: "KARIR DI KIIC KARAWANG",
+        title: "Bangun Industri Aluminium Sirkular Bersama Kami",
+        subtitle: "Bergabunglah dengan tim yang mengoperasikan pabrik ingot A380 sekunder 45.000 MT/tahun — dari peleburan rotary dan pemurnian hingga jaminan mutu dan kepatuhan lingkungan.",
+        jobsTitle: "Lowongan Kerja Full-Time",
+        jobsSubtitle: "Seluruh posisi berlokasi di Kawasan Industri KIIC, Karawang. Rentang gaji merupakan gaji kotor bulanan yang dikalibrasi dengan standar manufaktur Karawang 2026.",
+        labels: { salary: "Rentang Gaji", major: "Jurusan yang Dibutuhkan", desc: "Deskripsi Pekerjaan", skills: "Pengalaman & Keahlian yang Diutamakan", apply: "Lamar", details: "Lihat detail posisi", hide: "Sembunyikan detail" },
+        jobs: [
+          { id: "mpe", title: "Metallurgical & Melting Process Engineer", dept: "Dept. Peleburan & Pemurnian", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 9.500.000 – Rp 14.000.000 / bulan", major: "S1 Teknik Metalurgi, Teknik Material, atau Teknik Kimia.",
+            desc: "Mengoptimalkan siklus peleburan tilting rotary furnace (RF-101), rasio fluks, penyesuaian master alloy (Al-Si50, Al-Cu50, P1020) untuk mencapai target ASTM B179 A380, serta efisiensi rotary argon degassing.",
+            skills: "Pengalaman 1–3 tahun di peleburan aluminium sekunder / non-ferrous atau pengecoran; memahami spektrometri OES, pemodelan neraca massa/energi, dan perangkat lunak termodinamika (FactSage / Thermo-Calc)." },
+          { id: "mcs", title: "Melting & Casting Shift Supervisor", dept: "Dept. Operasi Produksi", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 8.500.000 – Rp 12.000.000 / bulan", major: "D4 / S1 Teknik Metalurgi, Teknik Mesin, atau Teknik Industri.",
+            desc: "Mengawasi kru shift 24/7 pada pengisian scrap, peleburan rotary, transfer launder, pencetakan ingot kontinu (CS-101), dan pengikatan palet interlocking dengan menegakkan APD logam cair serta protokol LOTO.",
+            skills: "Pengalaman 2+ tahun mengawasi lini tungku suhu tinggi atau die-casting; kepemimpinan kuat, disiplin lean 5S, dan pelaporan KPI shift." },
+          { id: "qca", title: "Quality Control & OES Laboratory Analyst", dept: "Dept. Jaminan Mutu", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 6.500.000 – Rp 8.500.000 / bulan", major: "D3 / S1 Analis Kimia, Teknik Metalurgi, atau Kimia.",
+            desc: "Melakukan pengecekan lelehan dengan Optical Emission Spectrometry (OES), uji porositas hidrogen Reduced Pressure Test (RPT), inspeksi kadar air/coating scrap masuk, serta menerbitkan Certificate of Analysis (CoA) per batch.",
+            skills: "Pengalaman langsung dengan instrumen OES/XRF, standar paduan ASTM B179, dan dokumentasi mutu ISO 9001." },
+          { id: "hse", title: "HSE & Environmental Compliance Officer", dept: "Dept. HSE & ESG", type: "Full-Time • On-Site KIIC Karawang", salary: "Rp 7.500.000 – Rp 10.500.000 / bulan", major: "S1 Teknik Lingkungan, Keselamatan & Kesehatan Kerja (K3), atau Teknik Kimia.",
+            desc: "Memantau emisi cerobong baghouse (BF-301 / ST-301), mengelola manifest salt-slag/dross berizin (Limbah B3), melakukan audit keselamatan logam cair, serta menjaga kepatuhan ISO 14001 / ISO 45001 / KLHK PROPER.",
+            skills: "Bersertifikat Ahli K3 Umum (Kemnaker RI); berpengalaman dalam pengendalian pencemaran udara industri dan pelaporan limbah B3 (SIMPEL KLHK)." }
+        ],
+        intern: {
+          eyebrow: "PROGRAM MAHASISWA & SISWA", title: "Program Magang & PKL / Kerja Praktik", subtitle: "Penempatan terstruktur di pabrik dengan mentor khusus, data proses nyata, dan sertifikat penyelesaian.",
+          tracks: [
+            { id: "kp", badge: "S1 / D4", title: "Magang Universitas / Kerja Praktik (KP) & Tugas Akhir", duration: "1–6 bulan", majorsLabel: "Terbuka untuk", majors: "Teknik Metalurgi & Material, Teknik Kimia, Teknik Mesin, Teknik Elektro/Instrumentasi, Teknik Industri, serta Teknik Lingkungan/K3.", focusLabel: "Fokus kegiatan", focus: "Efisiensi termal tungku, pemurnian paduan A380, optimasi yield scrap, serta valorisasi gas buang/slag." },
+            { id: "pkl", badge: "SMK", title: "PKL / Prakerin Sekolah Menengah Kejuruan", duration: "3–6 bulan", majorsLabel: "Terbuka untuk", majors: "Teknik Mesin, Teknik Pengelasan/Fabrikasi, Teknik Otomasi Industri, Teknik Kimia Industri, dan Analis Kimia.", focusLabel: "Fokus kegiatan", focus: "Perawatan preventif, operasi lini konveyor/pencetakan, dan sampling rutin laboratorium QC." }
+          ],
+          benefitsTitle: "Fasilitas Program", benefits: ["Uang transport & makan bulanan", "Paket APD keselamatan lengkap", "Mentor pabrik khusus", "Sertifikat penyelesaian"],
+          reqTitle: "Persyaratan Pendaftaran", reqs: ["Curriculum Vitae (CV)", "Transkrip Nilai", "Surat Pengantar Resmi dari Universitas / Sekolah"],
+          cta: "Daftar PKL / KP"
+        },
+        drawer: { titleJob: "Lamaran Kerja", titlePkl: "Pendaftaran PKL / KP", role: "Posisi / Program", name: "Nama Lengkap", email: "Email", phone: "Telepon / WhatsApp", institution: "Pendidikan Terakhir / Universitas / Sekolah", cv: "CV & Dokumen Pendukung (PDF)", note: "Catatan Singkat", submit: "Kirim Lamaran", close: "Tutup", success: "Lamaran tercatat dalam mode pratinjau. Hubungkan formulir ini ke email HR atau endpoint ATS saat publikasi.", privacy: "Data Anda hanya digunakan untuk keperluan rekrutmen PT Nozuvera Alloy Nusantara." }
+      }
+    };
+
+    function renderCareers() {
+      const lang = window.currentLang;
+      const c = CAREERS[lang]; const L = c.labels;
+      document.getElementById('car-eyebrow').textContent = c.eyebrow;
+      document.getElementById('car-title').textContent = c.title;
+      document.getElementById('car-sub').textContent = c.subtitle;
+      document.getElementById('jobs-title').textContent = c.jobsTitle;
+      document.getElementById('jobs-sub').textContent = c.jobsSubtitle;
+      document.getElementById('jobs-count').textContent = `${c.jobs.length} ${lang === 'id' ? 'posisi terbuka' : 'open positions'} · KIIC Karawang`;
+
+      document.getElementById('jobs-grid').innerHTML = c.jobs.map(j => `
+        <article class="job-card">
+          <div class="p-6 space-y-4 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded text-[11px] font-bold tracking-wide bg-[#073467] text-white">${j.dept}</span>
+              <span class="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#144F8B]/10 text-[#144F8B]">${j.type}</span>
+            </div>
+            <h4 class="text-lg font-bold text-[#073467] leading-snug">${j.title}</h4>
+            <div><span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">${L.salary}</span><span class="salary-pill">${j.salary}</span></div>
+            <div><span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">${L.major}</span><p class="text-sm text-slate-700">${j.major}</p></div>
+            <details class="rounded-lg border border-[#C8C8C8]/70 bg-[#FEFDFC]">
+              <summary class="px-4 py-2.5 text-xs font-bold text-[#144F8B] flex items-center justify-between"><span class="sum-closed">${L.details}</span><span class="sum-open">${L.hide}</span><span aria-hidden="true">▾</span></summary>
+              <div class="px-4 pb-4 space-y-3 text-sm">
+                <div><span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">${L.desc}</span><p class="text-slate-700 leading-relaxed">${j.desc}</p></div>
+                <div><span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">${L.skills}</span><p class="text-slate-700 leading-relaxed">${j.skills}</p></div>
+              </div>
+            </details>
+          </div>
+          <div class="px-6 py-4 border-t border-[#C8C8C8]/70 bg-[#FEFDFC] flex items-center justify-between gap-3">
+            <span class="text-[11px] text-slate-500 font-mono">REF · NZ-${j.id.toUpperCase()}-2026</span>
+            <button type="button" onclick="openApplyDrawer('job:${j.id}')" class="px-5 py-2.5 rounded font-semibold text-sm bg-[#073467] text-white hover:bg-[#144F8B] transition-colors">${L.apply} →</button>
+          </div>
+        </article>`).join('');
+
+      const it = c.intern;
+      document.getElementById('intern-block').innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+          <div class="space-y-2 max-w-3xl">
+            <p class="text-xs font-bold tracking-widest text-[#FD8A0C]">${it.eyebrow}</p>
+            <h3 class="text-xl sm:text-2xl font-bold text-[#073467]">${it.title}</h3>
+            <p class="text-sm text-slate-600">${it.subtitle}</p>
+          </div>
+          <button type="button" onclick="openApplyDrawer('pkl:kp')" class="shrink-0 px-6 py-3 rounded font-semibold text-sm bg-[#FD8A0C] text-white hover:bg-[#e67800] transition-colors">${it.cta} →</button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
+          ${it.tracks.map(tr => `
+            <div class="track-card space-y-3">
+              <div class="flex items-center justify-between gap-3"><span class="px-2.5 py-1 rounded text-[11px] font-bold bg-[#073467] text-white">${tr.badge}</span><span class="text-xs font-mono font-bold text-[#144F8B]">⏱ ${tr.duration}</span></div>
+              <h4 class="text-base font-bold text-[#073467]">${tr.title}</h4>
+              <div><span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">${tr.majorsLabel}</span><p class="text-sm text-slate-700">${tr.majors}</p></div>
+              <div><span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">${tr.focusLabel}</span><p class="text-sm text-slate-700">${tr.focus}</p></div>
+              <button type="button" onclick="openApplyDrawer('pkl:${tr.id}')" class="text-sm font-semibold text-[#144F8B] hover:text-[#073467]">${it.cta} →</button>
+            </div>`).join('')}
+        </div>
+        <div class="grid md:grid-cols-2 gap-5 mt-5">
+          <div class="rounded-lg bg-white border border-[#C8C8C8] p-5"><h5 class="text-sm font-bold text-[#073467] mb-3">${it.benefitsTitle}</h5>
+            <ul class="grid sm:grid-cols-2 gap-2 text-sm text-slate-700">${it.benefits.map(b => `<li class="flex gap-2"><span class="text-[#FD8A0C] font-bold">✓</span>${b}</li>`).join('')}</ul></div>
+          <div class="rounded-lg bg-white border border-[#C8C8C8] p-5"><h5 class="text-sm font-bold text-[#073467] mb-3">${it.reqTitle}</h5>
+            <ul class="space-y-2 text-sm text-slate-700">${it.reqs.map((r, i) => `<li class="flex gap-2"><span class="font-mono text-xs font-bold text-[#144F8B] mt-0.5">0${i + 1}</span>${r}</li>`).join('')}</ul></div>
+        </div>`;
+
+      const d = c.drawer;
+      document.getElementById('lbl-role').textContent = d.role;
+      document.getElementById('lbl-name').textContent = d.name;
+      document.getElementById('lbl-email').textContent = d.email;
+      document.getElementById('lbl-phone').textContent = d.phone;
+      document.getElementById('lbl-inst').textContent = d.institution;
+      document.getElementById('lbl-cv').textContent = d.cv;
+      document.getElementById('lbl-note').textContent = d.note;
+      document.getElementById('lbl-privacy').textContent = d.privacy;
+      document.getElementById('lbl-submit').textContent = d.submit;
+      document.getElementById('drawer-close-btn').textContent = d.close;
+
+      const sel = document.getElementById('apply-role'); const prev = sel.value;
+      sel.innerHTML = `<optgroup label="${c.jobsTitle}">${c.jobs.map(j => `<option value="job:${j.id}">${j.title}</option>`).join('')}</optgroup>
+        <optgroup label="${it.title}">${it.tracks.map(tr => `<option value="pkl:${tr.id}">${tr.badge} · ${tr.title}</option>`).join('')}</optgroup>`;
+      if (prev) sel.value = prev;
+      updateDrawerTitle();
+    }
+
+    function updateDrawerTitle() {
+      const d = CAREERS[window.currentLang].drawer; const v = document.getElementById('apply-role').value || '';
+      document.getElementById('apply-title').textContent = v.startsWith('pkl') ? d.titlePkl : d.titleJob;
+    }
+    let lastFocus = null;
+    function openApplyDrawer(roleValue) {
+      lastFocus = document.activeElement;
+      const sel = document.getElementById('apply-role'); sel.value = roleValue; updateDrawerTitle();
+      document.getElementById('apply-status').classList.add('hidden');
+      document.body.classList.add('drawer-open'); document.getElementById('apply-drawer').setAttribute('aria-hidden', 'false');
+      setTimeout(() => document.getElementById('apply-name').focus(), 280);
+    }
+    function closeApplyDrawer() {
+      document.body.classList.remove('drawer-open'); document.getElementById('apply-drawer').setAttribute('aria-hidden', 'true');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    function handleApplySubmit(e) {
+      e.preventDefault();
+      const s = document.getElementById('apply-status');
+      s.textContent = CAREERS[window.currentLang].drawer.success; s.classList.remove('hidden');
+    }
+    document.getElementById('apply-role').addEventListener('change', updateDrawerTitle);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) closeApplyDrawer(); });
+
+    window.onNozuLanguageChange = () => { window.initNozuLayout('careers'); renderCareers(); };
+    window.initNozuLayout('careers');
+    renderCareers();
+  </script>
+</body>
+</html>
