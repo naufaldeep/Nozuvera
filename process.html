@@ -2110,6 +2110,7 @@ function csTemp(s) { for (let i = 0; i < CS_PROFILE.length - 1; i++) { const [a,
     conveyorUnit('BC-103', 0, V(-33.9, 1.0, 4.5), V(-30.9, 1.0, 4.5));
     conveyorUnit('BC-102', 0, V(-30.9, 1.05, -4.5), V(-27.6, 2.9, -4.5));
     conveyorUnit('BC-104', 0, V(-30.9, 1.05, 4.5), V(-27.6, 2.9, 4.5));
+    conveyorUnit('BC-105', 1, V(-16.2, 3.6, 0), V(-9.2, 2.8, 0), .8, 12, .65);
 
     /* ---------- HAG-101 hot air generator ---------- */
     {
@@ -2239,12 +2240,30 @@ function csTemp(s) { for (let i = 0; i < CS_PROFILE.length - 1; i++) { const [a,
       legs4(R, 1.0, 1.0, 1.9, 0, .2);
       const SH = grp(R); cyl(SH, .7, .18, .8, M.blue, 0, 2.2, 0, 0, 0, 0, 20); cyl(SH, .7, .7, .7, M.blue, 0, 2.95, 0, 0, 0, 0, 20); shellAll(SH);
       plate(R, 'FX-101', 0, 2.95, .72, 0, .9);
-      const scr = grp(R, .7, 1.6, -.4); scr.rotation.set(0, .5, -.25); cyl(scr, .12, .12, 1.6, M.steelD, 0, 0, 0, 0, 0, PI / 2, 12); motor(scr, -.9, -.25, 0, 0, .3);
+
+      // Extended screw conveyor reaching from FX-101 (-9.6, 2.9) into RF-101 mouth
+      const scrStart = V(0, 1.8, 0);
+      const scrEnd   = V(4.2, 2.3, -2.5);
+      rod(R, scrStart, scrEnd, .13, M.steelD, 14);
+      rod(R, V(2.1, 0, -1.25), V(2.1, 2.0, -1.25), .07, M.slate, 8); // support leg
+      motor(R, -.45, 1.55, .25, .5, .3);
+
+      // Discharge chute tip dropping flux into RF-101
+      cyl(R, .14, .11, .45, M.steelD, 4.2, 2.05, -2.5, 0, 0, 0, 12);
+
       const IN = grp(R); u.innerList.push(IN);
       const gran = inst(new THREE.IcosahedronGeometry(.05, 0), std({ color: '#e5e7eb', roughness: .9 }), 60, IN, false);
       for (let i = 0; i < 60; i++) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * .6; setI(gran, i, Math.cos(a) * r, 2.6 + rnd() * .5 * (1 - r), Math.sin(a) * r); } gran.instanceMatrix.needsUpdate = true;
+
       const fall = inst(new THREE.IcosahedronGeometry(.04, 0), std({ color: '#f1f5f9', roughness: .9 }), 12, R, false);
-      u.update = (dt, sp, t) => { const on = cyc(t, 44) > .3 && cyc(t, 44) < .5; for (let i = 0; i < 12; i++) { const k = (t * 1.5 + i / 12) % 1; setI(fall, i, 1.45, 1.35 - k * .9, -.75, 0, 0, 0, on ? 1 : .001); } fall.instanceMatrix.needsUpdate = true; };
+      u.update = (dt, sp, t) => {
+        const on = cyc(t, 44) > .3 && cyc(t, 44) < .5;
+        for (let i = 0; i < 12; i++) {
+          const k = (t * 1.5 + i / 12) % 1;
+          setI(fall, i, 4.2, 1.85 - k * .85, -2.5, 0, 0, 0, on ? 1 : .001);
+        }
+        fall.instanceMatrix.needsUpdate = true;
+      };
       finalizeUnit(u);
     }
     /* ---------- AD-101..103 alloy dosing hoppers on HF-101 roof ---------- */
