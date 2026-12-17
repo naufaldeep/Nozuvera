@@ -48,7 +48,7 @@ window.NOZ_SITE = {
       {
         id: "laporan-akhir",
         type: "PDF",
-        url: "https://drive.google.com/ISI_LINK_LAPORAN_AKHIR",
+        url: "https://drive.google.com/file/d/1j4ocF8PhF5dwNmol-11-pkf8AgT-PBB6/view?usp=sharing",
         titleEn: "Laporan Akhir",
         titleId: "Laporan Akhir",
         descEn: "Final capstone report covering plant design, metallurgy, and engineering basis.",
@@ -57,7 +57,7 @@ window.NOZ_SITE = {
       {
         id: "mass-balance",
         type: "XLSX",
-        url: "https://drive.google.com/ISI_LINK_MASS_BALANCE",
+        url: "https://docs.google.com/spreadsheets/d/1UT-ApJe1GhpCrrwl1F37d_gH1kFGd4yl/edit?gid=1209781758#gid=1209781758",
         titleEn: "Mass Balance",
         titleId: "Mass Balance",
         descEn: "Stream-by-stream material balance workbook for 45,000 MT/yr A380 output.",
@@ -84,7 +84,7 @@ window.NOZ_SITE = {
       {
         id: "smk3",
         type: "DOCS",
-        url: "https://drive.google.com/ISI_LINK_SMK3",
+        url: "https://drive.google.com/file/d/1y4ojMpOTxxAl-he5x76AHY_KjD7ijJyB/view?usp=sharing",
         titleEn: "SMK3",
         titleId: "SMK3",
         descEn: "Occupational health & safety management system and molten-metal risk controls.",
@@ -93,7 +93,7 @@ window.NOZ_SITE = {
       {
         id: "mds",
         type: "PDF",
-        url: "https://drive.google.com/ISI_LINK_MDS",
+        url: "https://drive.google.com/file/d/1lKxPI836BCyDTG1pM016L-vjzoRG-vW0/view?usp=sharing",
         titleEn: "MDS",
         titleId: "MDS",
         descEn: "Material Data Sheet / SDS references for aluminum scrap, alloys, and fluxes.",
