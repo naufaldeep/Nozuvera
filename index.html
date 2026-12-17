@@ -10,12 +10,6 @@
     :root { --navy:#073467; --steel:#144F8B; --orange:#FD8A0C; --gray:#C8C8C8; --offwhite:#FEFDFC; }
     html { scroll-behavior: smooth; }
     body { background-color: var(--offwhite); color: #10243E; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .hero-section {
-  position: relative;
-  overflow: hidden;
-  background-color: #071a34;
-  min-height: calc(100vh - 5rem); display: flex; align-items: center;
-}
     }
     .ingot-viewer-wrap {
       position:relative;overflow:hidden;border:1px solid #c8c8c8;border-radius:12px;
@@ -43,13 +37,13 @@
   <section id="top" class="hero-section border-b border-[#C8C8C8]/70">
     <!-- Hero Background Slideshow -->
     <div id="hero-slideshow" class="absolute inset-0 z-0 overflow-hidden bg-[#071a34]">
-      <img src="./nozuvera-plant-1.jpg"
+      <img src="./nozuvera-plant-1.jpeg"
            alt="PT Nozuvera Alloy Nusantara — Front Aerial View"
            class="hero-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out opacity-100" />
-      <img src="./nozuvera-plant-2.jpg"
+      <img src="./nozuvera-plant-2.jpeg"
            alt="PT Nozuvera Alloy Nusantara — Top-Down Aerial View"
            class="hero-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out opacity-0" />
-      <img src="./nozuvera-plant-3.jpg"
+      <img src="./nozuvera-plant-3.jpeg"
            alt="PT Nozuvera Alloy Nusantara — Rear Receiving & Scrap Yard View"
            class="hero-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out opacity-0" />
     </div>
@@ -404,7 +398,7 @@
       const tdsSlot = document.getElementById('tds-file-slot');
       const pdf = window.NOZ_SITE.assets.tdsPdfPath;
       tdsSlot.innerHTML = pdf
-        ? `<a href="${pdf}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded text-sm font-semibold bg-[#144F8B] text-white hover:bg-[#073467] transition-colors"><span>↗</span><span>${t.product. ...}</span></a>`
+        ? `<a href="${pdf}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded text-sm font-semibold bg-[#144F8B] text-white hover:bg-[#073467] transition-colors"><span>↗</span><span>${t.product.downloadBtn}</span></a>`
         : `<div class="px-4 py-2.5 rounded border border-dashed border-[#C8C8C8] bg-[#FEFDFC] text-xs text-slate-600"><span class="font-semibold text-[#073467]">[${window.NOZ_SITE.assets.tdsPdfLabel}]</span></div>`;
 
       document.getElementById('feed-eyebrow').textContent = t.feedstock.eyebrow;
