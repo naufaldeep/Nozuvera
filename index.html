@@ -11,10 +11,11 @@
     html { scroll-behavior: smooth; }
     body { background-color: var(--offwhite); color: #10243E; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .hero-section {
-      position: relative;
-      background-image: linear-gradient(90deg, rgba(7, 26, 52, 0.78) 0%, rgba(7, 26, 52, 0.52) 58%, rgba(7, 26, 52, 0.18) 100%), url("./nozuvera-plant-drone.jpeg");
-      background-size: cover; background-position: center; background-repeat: no-repeat;
-      min-height: calc(100vh - 5rem); display: flex; align-items: center;
+  position: relative;
+  overflow: hidden;
+  background-color: #071a34;
+  min-height: calc(100vh - 5rem); display: flex; align-items: center;
+}
     }
     .ingot-viewer-wrap {
       position:relative;overflow:hidden;border:1px solid #c8c8c8;border-radius:12px;
@@ -40,7 +41,36 @@
 
   <!-- 1. HERO -->
   <section id="top" class="hero-section border-b border-[#C8C8C8]/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
+    <!-- Hero Background Slideshow -->
+    <div id="hero-slideshow" class="absolute inset-0 z-0 overflow-hidden bg-[#071a34]">
+      <img src="./nozuvera-plant-1.jpg"
+           alt="PT Nozuvera Alloy Nusantara — Front Aerial View"
+           class="hero-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out opacity-100" />
+      <img src="./nozuvera-plant-2.jpg"
+           alt="PT Nozuvera Alloy Nusantara — Top-Down Aerial View"
+           class="hero-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out opacity-0" />
+      <img src="./nozuvera-plant-3.jpg"
+           alt="PT Nozuvera Alloy Nusantara — Rear Receiving & Scrap Yard View"
+           class="hero-slide absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out opacity-0" />
+    </div>
+
+    <!-- Dark overlay gradient so hero text stays readable -->
+    <div class="absolute inset-0 z-[1] bg-gradient-to-r from-[#071a34]/85 via-[#071a34]/50 to-[#071a34]/20 pointer-events-none"></div>
+
+    <!-- Slideshow Controls (Prev / Next Arrows + Dots) -->
+    <div class="absolute bottom-6 right-6 sm:right-8 z-20 flex items-center gap-3">
+      <button type="button" id="hero-prev" aria-label="Previous photo"
+              class="w-8 h-8 rounded-full bg-black/35 hover:bg-[#073467] text-white/90 hover:text-white border border-white/25 backdrop-blur-sm flex items-center justify-center transition-colors cursor-pointer">
+        ‹
+      </button>
+      <div id="hero-dots" class="flex items-center gap-2"></div>
+      <button type="button" id="hero-next" aria-label="Next photo"
+              class="w-8 h-8 rounded-full bg-black/35 hover:bg-[#073467] text-white/90 hover:text-white border border-white/25 backdrop-blur-sm flex items-center justify-center transition-colors cursor-pointer">
+        ›
+      </button>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
       <div class="max-w-2xl space-y-6">
         <h1 id="hero-tagline" class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#FEFDFC] leading-[1.15] drop-shadow">
           Circular process for precision casting industry.
@@ -556,5 +586,81 @@
     setMode(false); fit(); window.addEventListener('resize', fit);
     (function tick() { requestAnimationFrame(tick); orbit.update(); ren.render(sc, cam); })();
   </script>
+<script>
+  (function initHeroSlideshow() {
+    const container = document.getElementById('hero-slideshow');
+    const slides = document.querySelectorAll('#hero-slideshow .hero-slide');
+    const dotsWrap = document.getElementById('hero-dots');
+    const prevBtn = document.getElementById('hero-prev');
+    const nextBtn = document.getElementById('hero-next');
+    if (!slides.length) return;
+
+    let current = 0;
+    let timer = null;
+    const INTERVAL_MS = 5000; // Auto-change every 5 seconds
+
+    function showSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((img, i) => {
+        img.classList.toggle('opacity-100', i === current);
+        img.classList.toggle('opacity-0', i !== current);
+      });
+      if (dotsWrap) {
+        dotsWrap.querySelectorAll('button').forEach((dot, i) => {
+          dot.className = i === current
+            ? 'w-6 h-2 rounded-full bg-[#FD8A0C] transition-all duration-300 cursor-pointer'
+            : 'w-2 h-2 rounded-full bg-white/50 hover:bg-white transition-all duration-300 cursor-pointer';
+          dot.setAttribute('aria-current', i === current ? 'true' : 'false');
+        });
+      }
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function startTimer() {
+      stopTimer();
+      timer = setInterval(nextSlide, INTERVAL_MS);
+    }
+    function stopTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    // Build clickable indicator dots
+    if (dotsWrap) {
+      dotsWrap.innerHTML = '';
+      slides.forEach((_, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Go to slide ${i + 1}`);
+        btn.addEventListener('click', () => {
+          showSlide(i);
+          startTimer();
+        });
+        dotsWrap.appendChild(btn);
+      });
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => { prevSlide(); startTimer(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { nextSlide(); startTimer(); });
+
+    // Pause auto-slide when hovering over the hero section
+    const heroSection = container ? container.closest('section') : null;
+    if (heroSection) {
+      heroSection.addEventListener('mouseenter', stopTimer);
+      heroSection.addEventListener('mouseleave', startTimer);
+    }
+
+    // Keyboard Left/Right support when not typing in an input
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'ArrowRight') { nextSlide(); startTimer(); }
+      if (e.key === 'ArrowLeft') { prevSlide(); startTimer(); }
+    });
+
+    showSlide(0);
+    startTimer();
+  })();
+</script>
 </body>
 </html>
