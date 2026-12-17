@@ -29,6 +29,78 @@ window.NOZ_SITE = {
     phone: "+62 267 5550 1234",
     operatingHours: "24/7 Continuous Smelting Operations (Admin: Mon–Fri 08:00–17:00 WIB)"
   },
+  documents: {
+    en: {
+      eyebrow: "PROJECT DOCUMENTS HUB",
+      title: "Nozuvera — Project Documents",
+      subtitle: "Quick access to engineering reports, mass/heat balance workbooks, financial models, and safety documentation.",
+      closeLabel: "Close",
+      openHint: "Opens in a new tab (Google Drive)"
+    },
+    id: {
+      eyebrow: "PUSAT DOKUMEN PROYEK",
+      title: "Nozuvera — Dokumen Proyek",
+      subtitle: "Akses cepat ke laporan akhir, neraca massa/energi, analisis ekonomi, dan dokumen keselamatan kerja.",
+      closeLabel: "Tutup",
+      openHint: "Dibuka di tab baru (Google Drive)"
+    },
+    items: [
+      {
+        id: "laporan-akhir",
+        type: "PDF",
+        url: "https://drive.google.com/ISI_LINK_LAPORAN_AKHIR",
+        titleEn: "Laporan Akhir",
+        titleId: "Laporan Akhir",
+        descEn: "Final capstone report covering plant design, metallurgy, and engineering basis.",
+        descId: "Laporan akhir desain pabrik, proses metalurgi, dan basis rekayasa."
+      },
+      {
+        id: "mass-balance",
+        type: "XLSX",
+        url: "https://drive.google.com/ISI_LINK_MASS_BALANCE",
+        titleEn: "Mass Balance",
+        titleId: "Mass Balance",
+        descEn: "Stream-by-stream material balance workbook for 45,000 MT/yr A380 output.",
+        descId: "Workbook neraca massa per aliran untuk kapasitas 45.000 MT/tahun A380."
+      },
+      {
+        id: "heat-balance",
+        type: "XLSX",
+        url: "https://drive.google.com/ISI_LINK_HEAT_BALANCE",
+        titleEn: "Heat Balance",
+        titleId: "Heat Balance",
+        descEn: "Thermal duty calculations for rotary melting, refining, and casting cooling.",
+        descId: "Perhitungan beban termal peleburan rotary, pemurnian, dan pendinginan."
+      },
+      {
+        id: "economic-analysis",
+        type: "XLSX",
+        url: "https://drive.google.com/ISI_LINK_ECONOMIC_ANALYSIS",
+        titleEn: "Economic Analysis",
+        titleId: "Economic Analysis",
+        descEn: "CAPEX, OPEX, cash flow, NPV, IRR, and payback period financial model.",
+        descId: "Model finansial CAPEX, OPEX, arus kas, NPV, IRR, dan payback period."
+      },
+      {
+        id: "smk3",
+        type: "DOCS",
+        url: "https://drive.google.com/ISI_LINK_SMK3",
+        titleEn: "SMK3",
+        titleId: "SMK3",
+        descEn: "Occupational health & safety management system and molten-metal risk controls.",
+        descId: "Sistem Manajemen K3 dan pengendalian risiko operasi logam cair."
+      },
+      {
+        id: "mds",
+        type: "PDF",
+        url: "https://drive.google.com/ISI_LINK_MDS",
+        titleEn: "MDS",
+        titleId: "MDS",
+        descEn: "Material Data Sheet / SDS references for aluminum scrap, alloys, and fluxes.",
+        descId: "Lembar Data Material / SDS untuk scrap aluminium, paduan, dan fluks."
+      }
+    ]
+  },
   navLinks: [
     { href: "./index.html", key: "overview" },
     { href: "./process.html", key: "twin" },
@@ -67,10 +139,164 @@ window.NOZ_SITE = {
 
 window.currentLang = localStorage.getItem('noz_lang') || 'en';
 
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function ensureDocsModalAssets() {
+  if (!document.getElementById('noz-docs-styles')) {
+    const style = document.createElement('style');
+    style.id = 'noz-docs-styles';
+    style.textContent = `
+      #btn-docs-menu {
+        width: 2.5rem; height: 2.5rem; border-radius: 0.375rem;
+        border: 1px solid #C8C8C8; background: #fff; color: #073467;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+      }
+      #btn-docs-menu:hover { background: #f1f5f9; border-color: #144F8B; }
+      #btn-docs-menu[aria-expanded="true"] { background: #073467; border-color: #073467; color: #fff; }
+      #btn-docs-menu .icon-close { display: none; }
+      #btn-docs-menu[aria-expanded="true"] .icon-bars { display: none; }
+      #btn-docs-menu[aria-expanded="true"] .icon-close { display: block; }
+
+      #docs-modal-backdrop {
+        position: fixed; inset: 0; z-index: 100;
+        display: flex; align-items: center; justify-content: center; padding: 1rem;
+        background: rgba(7, 26, 52, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        opacity: 0; pointer-events: none; transition: opacity .22s ease;
+      }
+      #docs-modal-panel {
+        width: 100%; max-width: 42rem; max-height: calc(100vh - 2rem); overflow-y: auto;
+        border-radius: 1rem; border: 1px solid rgba(255,255,255,.75);
+        background: rgba(254, 253, 252, 0.96); box-shadow: 0 24px 60px rgba(7, 26, 52, 0.35);
+        transform: translateY(10px) scale(0.96); opacity: 0;
+        transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .22s ease;
+      }
+      body.docs-modal-open #docs-modal-backdrop { opacity: 1; pointer-events: auto; }
+      body.docs-modal-open #docs-modal-panel { transform: translateY(0) scale(1); opacity: 1; }
+      body.docs-modal-open { overflow: hidden; }
+
+      .doc-link-card {
+        display: flex; align-items: center; gap: 0.875rem; padding: 0.95rem 1rem;
+        border-radius: 0.75rem; border: 1px solid #d6dde6; background: #fff; text-decoration: none;
+        transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+      }
+      .doc-link-card:hover {
+        border-color: #FD8A0C; background: #fffaf3; transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(7, 52, 103, 0.10);
+      }
+      .doc-badge {
+        flex: none; width: 2.75rem; height: 2.75rem; border-radius: 0.625rem;
+        display: grid; place-items: center; font: 800 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: rgba(7,52,103,.08); color: #073467; border: 1px solid rgba(7,52,103,.14);
+      }
+      .doc-badge[data-type="PDF"] { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+      .doc-badge[data-type="XLSX"] { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+      .doc-badge[data-type="DOCS"] { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+      .doc-arrow { flex: none; color: #144F8B; font-weight: 700; font-size: 1rem; transition: transform .18s ease, color .18s ease; }
+      .doc-link-card:hover .doc-arrow { color: #FD8A0C; transform: translate(2px, -2px); }
+
+      @media (prefers-reduced-motion: reduce) {
+        #btn-docs-menu, #docs-modal-backdrop, #docs-modal-panel, .doc-link-card, .doc-arrow { transition: none !important; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  if (!document.getElementById('docs-modal-backdrop')) {
+    const backdrop = document.createElement('div');
+    backdrop.id = 'docs-modal-backdrop';
+    backdrop.innerHTML = `
+      <div id="docs-modal-panel" role="dialog" aria-modal="true" aria-labelledby="docs-modal-title" aria-hidden="true">
+        <div class="flex items-start justify-between gap-4 px-6 py-5 bg-[#073467] text-white rounded-t-2xl border-b border-white/15">
+          <div class="space-y-1">
+            <p id="docs-modal-eyebrow" class="text-[10px] font-bold tracking-[0.16em] text-[#FD8A0C] uppercase"></p>
+            <h3 id="docs-modal-title" class="text-lg sm:text-xl font-bold tracking-tight"></h3>
+            <p id="docs-modal-subtitle" class="text-xs text-white/80 leading-relaxed max-w-lg"></p>
+          </div>
+          <button type="button" id="docs-modal-close" onclick="closeDocsModal()" class="shrink-0 w-9 h-9 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 text-white text-lg leading-none flex items-center justify-center transition-colors cursor-pointer">×</button>
+        </div>
+        <div class="p-5 sm:p-6">
+          <div id="docs-modal-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+          <p id="docs-modal-hint" class="mt-4 text-center text-[11px] text-slate-500"></p>
+        </div>
+      </div>
+    `;
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) window.closeDocsModal();
+    });
+    document.body.appendChild(backdrop);
+  }
+}
+
+let docsLastFocus = null;
+
+window.renderDocsModal = function() {
+  ensureDocsModalAssets();
+  const docs = window.NOZ_SITE.documents;
+  if (!docs) return;
+  const lang = window.currentLang || 'en';
+  const meta = docs[lang] || docs.en;
+  const isId = lang === 'id';
+
+  document.getElementById('docs-modal-eyebrow').textContent = meta.eyebrow;
+  document.getElementById('docs-modal-title').textContent = meta.title;
+  document.getElementById('docs-modal-subtitle').textContent = meta.subtitle;
+  document.getElementById('docs-modal-hint').textContent = meta.openHint;
+  document.getElementById('docs-modal-close').setAttribute('aria-label', meta.closeLabel);
+
+  document.getElementById('docs-modal-grid').innerHTML = (docs.items || []).map(item => `
+    <a href="${escHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="doc-link-card">
+      <div class="doc-badge" data-type="${escHtml(item.type)}">${escHtml(item.type)}</div>
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-bold text-[#073467] leading-snug truncate">${escHtml(isId ? item.titleId : item.titleEn)}</div>
+        <div class="text-[11px] text-slate-600 leading-snug mt-0.5">${escHtml(isId ? item.descId : item.descEn)}</div>
+      </div>
+      <span class="doc-arrow" aria-hidden="true">↗</span>
+    </a>
+  `).join('');
+};
+
+window.openDocsModal = function() {
+  docsLastFocus = document.activeElement;
+  window.renderDocsModal();
+  document.body.classList.add('docs-modal-open');
+  const btn = document.getElementById('btn-docs-menu');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  const panel = document.getElementById('docs-modal-panel');
+  if (panel) panel.setAttribute('aria-hidden', 'false');
+  setTimeout(() => document.getElementById('docs-modal-close')?.focus(), 180);
+};
+
+window.closeDocsModal = function() {
+  document.body.classList.remove('docs-modal-open');
+  const btn = document.getElementById('btn-docs-menu');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  const panel = document.getElementById('docs-modal-panel');
+  if (panel) panel.setAttribute('aria-hidden', 'true');
+  if (docsLastFocus && typeof docsLastFocus.focus === 'function') docsLastFocus.focus();
+};
+
+window.toggleDocsModal = function() {
+  if (document.body.classList.contains('docs-modal-open')) window.closeDocsModal();
+  else window.openDocsModal();
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('docs-modal-open')) {
+    window.closeDocsModal();
+  }
+});
+
 window.initNozuLayout = function(activePage) {
   const lang = window.currentLang;
   const navT = window.NOZ_SITE.copy[lang].nav;
   const links = window.NOZ_SITE.navLinks;
+
+  ensureDocsModalAssets();
 
   const headerEl = document.getElementById('site-header');
   if (headerEl) {
@@ -98,6 +324,25 @@ window.initNozuLayout = function(activePage) {
           <a href="./contact.html" class="inline-flex items-center px-4 py-2.5 rounded text-sm font-semibold ${activePage === 'contact' ? 'bg-[#FD8A0C] text-white' : 'bg-[#073467] text-white hover:bg-[#144F8B]'} transition-colors">
             ${navT.contact}
           </a>
+          <button
+            type="button"
+            id="btn-docs-menu"
+            onclick="toggleDocsModal()"
+            aria-label="Open Project Documents"
+            aria-expanded="${document.body.classList.contains('docs-modal-open') ? 'true' : 'false'}"
+            aria-controls="docs-modal-panel"
+            title="Project Documents Hub"
+          >
+            <svg class="icon-bars w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <svg class="icon-close w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
         </div>
       </div>
       <div class="lg:hidden flex overflow-x-auto gap-4 px-4 py-2 border-t border-[#C8C8C8]/50 bg-white text-xs font-semibold text-[#073467]">
@@ -129,6 +374,8 @@ window.initNozuLayout = function(activePage) {
       </div>
     `;
   }
+
+  window.renderDocsModal();
 };
 
 window.setSiteLanguage = function(lang) {
@@ -136,4 +383,5 @@ window.setSiteLanguage = function(lang) {
   localStorage.setItem('noz_lang', lang);
   document.documentElement.lang = lang;
   if (typeof window.onNozuLanguageChange === 'function') window.onNozuLanguageChange(lang);
+  window.renderDocsModal();
 };
