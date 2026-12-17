@@ -66,7 +66,7 @@ window.NOZ_SITE = {
       {
         id: "heat-balance",
         type: "XLSX",
-        url: "https://drive.google.com/ISI_LINK_HEAT_BALANCE",
+        url: "https://docs.google.com/spreadsheets/d/1UT-ApJe1GhpCrrwl1F37d_gH1kFGd4yl/edit?gid=1615566941#gid=1615566941",
         titleEn: "Heat Balance",
         titleId: "Heat Balance",
         descEn: "Thermal duty calculations for rotary melting, refining, and casting cooling.",
@@ -75,7 +75,7 @@ window.NOZ_SITE = {
       {
         id: "economic-analysis",
         type: "XLSX",
-        url: "https://drive.google.com/ISI_LINK_ECONOMIC_ANALYSIS",
+        url: "https://docs.google.com/spreadsheets/d/1UT-ApJe1GhpCrrwl1F37d_gH1kFGd4yl/edit?gid=1996397329#gid=1996397329",
         titleEn: "Economic Analysis",
         titleId: "Economic Analysis",
         descEn: "CAPEX, OPEX, cash flow, NPV, IRR, and payback period financial model.",
